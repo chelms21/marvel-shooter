@@ -136,21 +136,31 @@
       justify-content: space-between;
       align-items: flex-end;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .weapon-strip {
+    .loadout-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .weapon-strip, .passive-strip {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .weapon-chip {
+    .weapon-chip, .passive-chip {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 10px;
       font-size: 12px;
       color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .weapon-chip.evolved {
@@ -159,7 +169,32 @@
       color: #f3e8ff;
     }
 
-    .weapon-chip strong { color: var(--text); }
+    .passive-chip {
+      border-color: rgba(56, 189, 248, 0.32);
+      color: #cbd5e1;
+    }
+
+    .passive-chip.maxed {
+      border-color: rgba(250, 204, 21, 0.65);
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.16);
+      color: #fef08a;
+    }
+
+    .passive-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      color: #070b12;
+      flex-shrink: 0;
+    }
+
+    .weapon-chip strong, .passive-chip strong { color: var(--text); }
+    .passive-chip.maxed strong { color: #fef08a; }
 
     .controls-hint {
       background: var(--panel);
@@ -354,7 +389,10 @@
       </div>
     </div>
     <div class="hud-bottom">
-      <div class="weapon-strip" id="weaponStrip"></div>
+      <div class="loadout-stack">
+        <div class="weapon-strip" id="weaponStrip"></div>
+        <div class="passive-strip" id="passiveStrip"></div>
+      </div>
       <div class="controls-hint">WASD / Arrows: Move • 6 Evos = Gauntlet Overcharge • P / Esc: Pause</div>
     </div>
   </div>
@@ -364,7 +402,7 @@
     <div class="card">
       <div class="eyebrow">Avengers Protocol // 6-Stone Gauntlet Roster</div>
       <h1>Choose Your Hero</h1>
-      <p class="sub">Max weapons to <strong>Lv.6</strong> and claim all 6 <strong>Infinity Stone Evolutions</strong> to unlock <strong>Gauntlet Overcharge</strong>—periodic reality snaps, orbital lightning strikes, and 2x firepower.</p>
+      <p class="sub">Max weapons to <strong>Lv.6</strong> and claim all 6 <strong>Infinity Stone Evolutions</strong> to unlock <strong>Gauntlet Overcharge</strong>. Proc passives cap at <strong>Lv.3</strong> and appear with icons in your HUD.</p>
       <div class="hero-grid" id="heroGrid"></div>
     </div>
   </div>
@@ -474,6 +512,29 @@
       mind: { title: 'Mind Lance', desc: 'Focused psychic bolts that zap enemies and briefly slow their advance.' }
     };
 
+    const PROC_PASSIVES = {
+      thorns: {
+        id: 'thorns', shortName: 'Thorns', title: 'Kinetic Thorns',
+        icon: '⚡', color: '#f97316', maxRank: 3,
+        desc: 'On taking damage, retaliates with an arc shockwave that damages and knocks back nearby drones.'
+      },
+      siphon: {
+        id: 'siphon', shortName: 'Siphon', title: 'Soul Siphon',
+        icon: '♥', color: '#f43f5e', maxRank: 3,
+        desc: 'Every 18 kills procs a crimson heal burst (+4 / +7 / +10 HP) and pulls nearby XP gems.'
+      },
+      ricochet: {
+        id: 'ricochet', shortName: 'Ricochet', title: 'Arc Ricochet',
+        icon: '⇄', color: '#38bdf8', maxRank: 3,
+        desc: 'Hits have a 22% / 38% / 55% chance to proc a chain-lightning bounce to adjacent drones.'
+      },
+      pulseNova: {
+        id: 'pulseNova', shortName: 'Nova', title: 'Overload Nova',
+        icon: '◎', color: '#a855f7', maxRank: 3,
+        desc: 'Every 6.5s (faster at higher ranks), procs a magnetic EMP ring that stuns and blasts the swarm.'
+      }
+    };
+
     const PASSIVE_POOL = [
       { id: 'haste', title: 'Overclocked Capacitors', tag: 'Passive', desc: '+18% attack speed across all weapons.', apply: (g) => { g.player.fireRateMult *= 1.18; } },
       { id: 'might', title: 'Stark Overcharge', tag: 'Passive', desc: '+20% damage for all attacks and hex aura.', apply: (g) => { g.player.damageMult *= 1.20; } },
@@ -485,9 +546,10 @@
     const state = {
       phase: 'select',
       width: 0, height: 0, keys: {},
-      time: 0, wave: 1, kills: 0, soulKills: 0, snaps: 0,
+      time: 0, wave: 1, kills: 0, soulKills: 0, siphonKills: 0, snaps: 0,
       spawnTimer: 0, shake: 0,
-      player: null, weapons: [], stones: new Set(),
+      player: null, weapons: [], procPassives: {}, procTimers: { pulseNova: 6.5 },
+      stones: new Set(),
       gauntletUnlocked: false, gauntletCharge: 0, gauntletActiveTimer: 0, snapFlash: 0,
       enemies: [], projectiles: [], gems: [], particles: [], popups: [], pulses: [], chains: [],
       pendingLevelUps: 0, lastFrame: 0
@@ -577,6 +639,16 @@
       }
     }
 
+    function addOrUpgradeProcPassive(id) {
+      const meta = PROC_PASSIVES[id];
+      if (!meta) return;
+      const cur = state.procPassives[id] || 0;
+      state.procPassives[id] = Math.min(meta.maxRank, cur + 1);
+      if (id === 'pulseNova' && cur === 0) {
+        state.procTimers.pulseNova = 3.2;
+      }
+    }
+
     function evolveWeapon(g, type) {
       const w = g.weapons.find(item => item.type === type);
       if (!w) return;
@@ -628,6 +700,8 @@
         invuln: 0, facingX: 1, facingY: 0, stride: 0
       };
       state.weapons = [{ ...base.weapon }];
+      state.procPassives = {};
+      state.procTimers = { pulseNova: 6.5 };
       state.stones = new Set();
       state.gauntletUnlocked = false;
       state.gauntletCharge = 0;
@@ -640,7 +714,7 @@
       state.popups = [];
       state.pulses = [];
       state.chains = [];
-      state.time = 0; state.wave = 1; state.kills = 0; state.soulKills = 0; state.snaps = 0;
+      state.time = 0; state.wave = 1; state.kills = 0; state.soulKills = 0; state.siphonKills = 0; state.snaps = 0;
       state.spawnTimer = 0.2; state.shake = 0; state.pendingLevelUps = 0;
       state.phase = 'playing';
 
@@ -666,6 +740,20 @@
       }
 
       const regularCandidates = [];
+
+      for (const [id, meta] of Object.entries(PROC_PASSIVES)) {
+        const rank = state.procPassives[id] || 0;
+        if (rank < meta.maxRank) {
+          regularCandidates.push({
+            isEvo: false,
+            title: `${meta.icon} ${meta.title}`,
+            tag: `Proc Passive • Lv ${rank} → ${rank + 1} (Max ${meta.maxRank})`,
+            desc: meta.desc,
+            apply: () => addOrUpgradeProcPassive(id)
+          });
+        }
+      }
+
       for (const [type, meta] of Object.entries(WEAPON_META)) {
         const w = state.weapons.find(item => item.type === type);
         if (!w) {
@@ -765,7 +853,7 @@
       return best;
     }
 
-    function triggerChainLightning(originEnemy, dmg, jumps = 2) {
+    function triggerChainLightning(originEnemy, dmg, jumps = 2, color = '#c084fc') {
       let current = originEnemy;
       const visited = new Set([originEnemy]);
       for (let j = 0; j < jumps; j++) {
@@ -778,10 +866,47 @@
         }
         if (!next) break;
         visited.add(next);
-        state.chains.push({ x1: current.x, y1: current.y, x2: next.x, y2: next.y, life: 0.16, color: '#c084fc' });
+        state.chains.push({ x1: current.x, y1: current.y, x2: next.x, y2: next.y, life: 0.16, color });
         damageEnemy(next, dmg * 0.72, 0, 0, false);
         current = next;
       }
+    }
+
+    function procThornsNova() {
+      const rank = state.procPassives.thorns || 0;
+      if (!rank) return;
+      const p = state.player;
+      const radius = (130 + rank * 35) * p.areaMult;
+      const dmg = (24 + rank * 16) * p.damageMult;
+      state.pulses.push({
+        x: p.x, y: p.y, radius: 14, maxRadius: radius,
+        dmg, color: '#f97316', hitIds: new Set()
+      });
+      state.popups.push({ x: p.x, y: p.y - 24, text: 'THORNS PROC!', life: 0.65, color: '#fb923c' });
+    }
+
+    function procOverloadNova(dt) {
+      const rank = state.procPassives.pulseNova || 0;
+      if (!rank) return;
+      state.procTimers.pulseNova -= dt;
+      if (state.procTimers.pulseNova > 0) return;
+
+      const p = state.player;
+      const interval = Math.max(3.2, 6.8 - rank * 1.1);
+      state.procTimers.pulseNova = interval;
+      const radius = (155 + rank * 30) * p.areaMult;
+      const dmg = (26 + rank * 14) * p.damageMult;
+
+      state.pulses.push({
+        x: p.x, y: p.y, radius: 12, maxRadius: radius,
+        dmg, color: '#a855f7', hitIds: new Set()
+      });
+      for (const e of state.enemies) {
+        if (Math.hypot(e.x - p.x, e.y - p.y) <= radius + e.radius) {
+          e.slowTimer = Math.max(e.slowTimer, 1.3 + rank * 0.35);
+        }
+      }
+      state.shake = Math.max(state.shake, 5);
     }
 
     function updateWeapons(dt) {
@@ -887,6 +1012,28 @@
       }
     }
 
+    function onEnemyKilled(enemy) {
+      state.kills++;
+      if (state.weapons.some(w => w.type === 'shield' && w.evolved)) {
+        state.soulKills++;
+        if (state.soulKills >= 12) {
+          state.soulKills = 0;
+          state.player.hp = Math.min(state.player.maxHp, state.player.hp + 2);
+        }
+      }
+      const siphonRank = state.procPassives.siphon || 0;
+      if (siphonRank > 0) {
+        state.siphonKills++;
+        if (state.siphonKills >= 18) {
+          state.siphonKills = 0;
+          const heal = 1 + siphonRank * 3;
+          state.player.hp = Math.min(state.player.maxHp, state.player.hp + heal);
+          state.player.pickup *= 1.03;
+          state.popups.push({ x: state.player.x, y: state.player.y - 36, text: `+${heal} SIPHON`, life: 0.9, color: '#fb7185' });
+        }
+      }
+    }
+
     function damageEnemy(enemy, amount, knockX = 0, knockY = 0, allowChain = true) {
       enemy.hp -= amount;
       enemy.flash = 0.07;
@@ -897,19 +1044,18 @@
         color: enemy.boss ? '#fbbf24' : '#f8fafc'
       });
 
-      if (allowChain && state.weapons.some(w => w.type === 'repulsor' && w.evolved)) {
-        triggerChainLightning(enemy, amount * 0.5, 2);
+      if (allowChain) {
+        const ricochetRank = state.procPassives.ricochet || 0;
+        const ricochetChance = ricochetRank * 0.18;
+        if (state.weapons.some(w => w.type === 'repulsor' && w.evolved)) {
+          triggerChainLightning(enemy, amount * 0.5, 2, '#c084fc');
+        } else if (ricochetRank > 0 && Math.random() < ricochetChance) {
+          triggerChainLightning(enemy, amount * (0.45 + ricochetRank * 0.1), 1 + ricochetRank, '#38bdf8');
+        }
       }
 
       if (enemy.hp <= 0) {
-        state.kills++;
-        if (state.weapons.some(w => w.type === 'shield' && w.evolved)) {
-          state.soulKills++;
-          if (state.soulKills >= 12) {
-            state.soulKills = 0;
-            state.player.hp = Math.min(state.player.maxHp, state.player.hp + 2);
-          }
-        }
+        onEnemyKilled(enemy);
         const gemCount = enemy.boss ? 6 : 1;
         for (let i = 0; i < gemCount; i++) {
           state.gems.push({
@@ -983,6 +1129,7 @@
         }
       }
 
+      procOverloadNova(dt);
       updateWeapons(dt);
 
       const shieldW = state.weapons.find(w => w.type === 'shield');
@@ -1101,6 +1248,7 @@
         }
         if (d < p.radius + e.radius && p.invuln <= 0) {
           p.hp -= e.dmg; p.invuln = 0.45; state.shake = Math.max(state.shake, 7);
+          procThornsNova();
           if (p.hp <= 0) { p.hp = 0; endGame(); return; }
         }
       }
@@ -1109,7 +1257,7 @@
         if (state.enemies[i].hp <= 0) {
           const dead = state.enemies[i];
           state.enemies.splice(i, 1);
-          state.kills++;
+          onEnemyKilled(dead);
           state.gems.push({ x: dead.x, y: dead.y, value: dead.xp, color: '#22d3ee' });
         }
       }
@@ -1190,6 +1338,19 @@
         return w.evolved
           ? `<div class="weapon-chip evolved"><strong>${evo.evoTitle}</strong> ★ EVO</div>`
           : `<div class="weapon-chip"><strong>${w.type.toUpperCase()}</strong> Lv.${w.level}</div>`;
+      }).join('');
+
+      const activeProcs = Object.entries(state.procPassives).filter(([, rank]) => rank > 0);
+      document.getElementById('passiveStrip').innerHTML = activeProcs.map(([id, rank]) => {
+        const meta = PROC_PASSIVES[id];
+        const maxed = rank >= meta.maxRank;
+        return `
+          <div class="passive-chip ${maxed ? 'maxed' : ''}">
+            <span class="passive-icon" style="background:${meta.color}">${meta.icon}</span>
+            <strong>${meta.shortName}</strong>
+            <span>Lv.${rank}/${meta.maxRank}</span>
+          </div>
+        `;
       }).join('');
     }
 
