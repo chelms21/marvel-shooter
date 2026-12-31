@@ -89,10 +89,11 @@
     }
 
     .hp-fill { background: linear-gradient(90deg, #dc2626, #f87171); }
-    .xp-fill { background: linear-gradient(90deg, #0284c7, #22d3ee); width: 0%; }
+    .xp-fill { background: linear-gradient(90deg, #0284c7, #22d3ee); width: 0%; transition: none; }
     .gauntlet-fill {
       background: linear-gradient(90deg, #a855f7, #f59e0b, #facc15);
       width: 0%;
+      transition: none;
     }
 
     .bar-label {
@@ -467,37 +468,37 @@
     const HEROES = {
       ironman: {
         id: 'ironman', name: 'Iron Man', color: '#dc2626', accent: '#fbbf24',
-        hp: 120, speed: 235, pickup: 85, passiveLabel: 'Arc Reactor (+15% Fire Rate)',
+        hp: 120, speed: 235, pickup: 95, passiveLabel: 'Arc Reactor (+15% Fire Rate)',
         fireRateMult: 1.15, areaMult: 1, damageMult: 1, auraDps: 0,
         weapon: { type: 'repulsor', level: 1, timer: 0, evolved: false }
       },
       thor: {
         id: 'thor', name: 'Thor', color: '#0284c7', accent: '#e0f2fe',
-        hp: 155, speed: 215, pickup: 90, passiveLabel: 'Stormborn (+25% Area & Crit)',
+        hp: 155, speed: 215, pickup: 100, passiveLabel: 'Stormborn (+25% Area & Crit)',
         fireRateMult: 1, areaMult: 1.25, damageMult: 1.12, auraDps: 0,
         weapon: { type: 'mjolnir', level: 1, timer: 0, evolved: false }
       },
       scarlet: {
         id: 'scarlet', name: 'Scarlet Witch', color: '#be185d', accent: '#fda4af',
-        hp: 105, speed: 245, pickup: 115, passiveLabel: 'Hex Aura (Constant AoE Field)',
+        hp: 105, speed: 245, pickup: 125, passiveLabel: 'Hex Aura (Constant AoE Field)',
         fireRateMult: 1.05, areaMult: 1.1, damageMult: 1.08, auraDps: 18,
         weapon: { type: 'chaos', level: 1, timer: 0, evolved: false }
       },
       spiderman: {
         id: 'spiderman', name: 'Spider-Man', color: '#e11d48', accent: '#38bdf8',
-        hp: 130, speed: 275, pickup: 95, passiveLabel: 'Spider-Sense (Fast Dodge & Tempo)',
+        hp: 130, speed: 275, pickup: 105, passiveLabel: 'Spider-Sense (Fast Dodge & Tempo)',
         fireRateMult: 1.2, areaMult: 1.05, damageMult: 1.05, auraDps: 0,
         weapon: { type: 'shield', level: 1, timer: 0, evolved: false }
       },
       doctorstrange: {
         id: 'doctorstrange', name: 'Doctor Strange', color: '#7c3aed', accent: '#facc15',
-        hp: 115, speed: 225, pickup: 105, passiveLabel: 'Astral Mastery (+20% Area & Pulse)',
+        hp: 115, speed: 225, pickup: 115, passiveLabel: 'Astral Mastery (+20% Area & Pulse)',
         fireRateMult: 1.08, areaMult: 1.2, damageMult: 1.14, auraDps: 8,
         weapon: { type: 'pulse', level: 1, timer: 0, evolved: false }
       },
       vision: {
         id: 'vision', name: 'Vision', color: '#10b981', accent: '#facc15',
-        hp: 140, speed: 230, pickup: 100, passiveLabel: 'Solar Matrix (+18% Damage & Focus)',
+        hp: 140, speed: 230, pickup: 110, passiveLabel: 'Solar Matrix (+18% Damage & Focus)',
         fireRateMult: 1.12, areaMult: 1.08, damageMult: 1.18, auraDps: 0,
         weapon: { type: 'mind', level: 1, timer: 0, evolved: false }
       }
@@ -521,12 +522,12 @@
       siphon: {
         id: 'siphon', shortName: 'Siphon', title: 'Soul Siphon',
         icon: '♥', color: '#f43f5e', maxRank: 3,
-        desc: 'Every 18 kills procs a crimson heal burst (+4 / +7 / +10 HP) and pulls nearby XP gems.'
+        desc: 'Every 18 kills procs a crimson heal burst (+4 / +7 / +10 HP) and magnetizes nearby XP gems.'
       },
       ricochet: {
         id: 'ricochet', shortName: 'Ricochet', title: 'Arc Ricochet',
         icon: '⇄', color: '#38bdf8', maxRank: 3,
-        desc: 'Hits have a 22% / 38% / 55% chance to proc a chain-lightning bounce to adjacent drones.'
+        desc: 'Hits have a chance to proc a chain-lightning bounce to adjacent drones.'
       },
       pulseNova: {
         id: 'pulseNova', shortName: 'Nova', title: 'Overload Nova',
@@ -597,7 +598,7 @@
           damageEnemy(e, e.maxHp * 0.5, 0, 0, false);
         } else {
           state.kills++;
-          state.gems.push({ x: e.x, y: e.y, value: e.xp * 2, color: '#facc15' });
+          state.gems.push({ x: e.x, y: e.y, value: e.xp * 2, color: '#facc15', magnetized: false });
           for (let k = 0; k < 5; k++) {
             const a = Math.random() * Math.PI * 2;
             state.particles.push({
@@ -1028,7 +1029,13 @@
           state.siphonKills = 0;
           const heal = 1 + siphonRank * 3;
           state.player.hp = Math.min(state.player.maxHp, state.player.hp + heal);
-          state.player.pickup *= 1.03;
+          state.player.pickup = Math.min(340, state.player.pickup * 1.04);
+          const pullRadius = 380 + siphonRank * 90;
+          for (const g of state.gems) {
+            if (Math.hypot(state.player.x - g.x, state.player.y - g.y) <= pullRadius) {
+              g.magnetized = true;
+            }
+          }
           state.popups.push({ x: state.player.x, y: state.player.y - 36, text: `+${heal} SIPHON`, life: 0.9, color: '#fb7185' });
         }
       }
@@ -1055,12 +1062,13 @@
       }
 
       if (enemy.hp <= 0) {
+        enemy._killed = true;
         onEnemyKilled(enemy);
         const gemCount = enemy.boss ? 6 : 1;
         for (let i = 0; i < gemCount; i++) {
           state.gems.push({
             x: enemy.x + (Math.random() - 0.5) * 26, y: enemy.y + (Math.random() - 0.5) * 26,
-            value: enemy.boss ? 12 : enemy.xp, color: enemy.boss ? '#f59e0b' : '#22d3ee'
+            value: enemy.boss ? 12 : enemy.xp, color: enemy.boss ? '#f59e0b' : '#22d3ee', magnetized: false
           });
         }
         for (let i = 0; i < (enemy.boss ? 24 : 8); i++) {
@@ -1254,26 +1262,36 @@
       }
 
       for (let i = state.enemies.length - 1; i >= 0; i--) {
-        if (state.enemies[i].hp <= 0) {
-          const dead = state.enemies[i];
+        const e = state.enemies[i];
+        if (e.hp <= 0) {
           state.enemies.splice(i, 1);
-          onEnemyKilled(dead);
-          state.gems.push({ x: dead.x, y: dead.y, value: dead.xp, color: '#22d3ee' });
+          if (!e._killed) {
+            onEnemyKilled(e);
+            state.gems.push({ x: e.x, y: e.y, value: e.xp, color: '#22d3ee', magnetized: false });
+          }
         }
       }
 
       for (let i = state.gems.length - 1; i >= 0; i--) {
         const g = state.gems[i];
-        const dx = p.x - g.x, dy = p.y - g.y, d = Math.hypot(dx, dy) || 1;
-        if (d < p.pickup) {
-          const pull = 380 + (p.pickup - d) * 3;
-          g.x += (dx / d) * pull * dt; g.y += (dy / d) * pull * dt;
+        const dx = p.x - g.x;
+        const dy = p.y - g.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < p.pickup) g.magnetized = true;
+        if (g.magnetized) {
+          const pull = Math.max(460, p.speed * 2.2) + Math.max(0, p.pickup - d) * 4.5;
+          const step = Math.min(d, pull * dt);
+          g.x += (dx / d) * step;
+          g.y += (dy / d) * step;
         }
-        if (d < p.radius + 8) {
-          p.xp += g.value; state.gems.splice(i, 1);
+        const newDist = Math.hypot(p.x - g.x, p.y - g.y);
+        if (newDist <= p.radius + 14) {
+          p.xp += g.value;
+          state.gems.splice(i, 1);
           while (p.xp >= p.xpToNext) {
-            p.xp -= p.xpToNext; p.level++;
-            p.xpToNext = Math.round(p.xpToNext * 1.32 + 6);
+            p.xp -= p.xpToNext;
+            p.level++;
+            p.xpToNext = Math.round(p.xpToNext * 1.24 + 5);
             state.pendingLevelUps++;
           }
         }
