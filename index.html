@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Protocol: Ultron Swarm — Marvel Wave Shooter (HD Canvas)</title>
+  <title>Protocol: Ultron Swarm — Marvel Wave Shooter (Infinity Gauntlet Overcharge)</title>
   <style>
     :root {
       --bg: #070b12;
@@ -16,6 +16,7 @@
       --hp: #ef4444;
       --gold: #f59e0b;
       --evo: #c084fc;
+      --gauntlet: #facc15;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -60,7 +61,7 @@
       flex-direction: column;
       gap: 8px;
       min-width: 280px;
-      max-width: 380px;
+      max-width: 390px;
       flex: 1;
     }
 
@@ -73,6 +74,14 @@
       overflow: hidden;
     }
 
+    .bar-wrap.gauntlet-wrap {
+      height: 14px;
+      border-color: rgba(250, 204, 21, 0.45);
+      display: none;
+    }
+
+    .bar-wrap.gauntlet-wrap.visible { display: block; }
+
     .bar-fill {
       height: 100%;
       width: 100%;
@@ -81,6 +90,10 @@
 
     .hp-fill { background: linear-gradient(90deg, #dc2626, #f87171); }
     .xp-fill { background: linear-gradient(90deg, #0284c7, #22d3ee); width: 0%; }
+    .gauntlet-fill {
+      background: linear-gradient(90deg, #a855f7, #f59e0b, #facc15);
+      width: 0%;
+    }
 
     .bar-label {
       position: absolute;
@@ -112,6 +125,11 @@
     }
 
     .pill span { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .pill.gauntlet-pill {
+      border-color: rgba(250, 204, 21, 0.55);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.22);
+    }
+    .pill.gauntlet-pill span { color: var(--gauntlet); }
 
     .hud-bottom {
       display: flex;
@@ -151,6 +169,30 @@
       font-size: 12px;
       color: var(--muted);
     }
+
+    /* Banner */
+    #gauntletBanner {
+      position: fixed;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(126, 34, 206, 0.9), rgba(202, 138, 4, 0.92));
+      border: 1px solid #fef08a;
+      color: #fffbeb;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 260ms ease;
+      z-index: 15;
+    }
+
+    #gauntletBanner.show { opacity: 1; }
 
     /* Overlays */
     .overlay {
@@ -284,6 +326,8 @@
 <body>
   <canvas id="game"></canvas>
 
+  <div id="gauntletBanner">5-Stone Gauntlet Overcharge Active</div>
+
   <div id="hud">
     <div class="hud-top">
       <div class="bars">
@@ -295,26 +339,30 @@
           <div class="bar-fill xp-fill" id="xpBar"></div>
           <div class="bar-label"><span id="lvlText">LV 1</span><span id="xpText">0 / 10 XP</span></div>
         </div>
+        <div class="bar-wrap gauntlet-wrap" id="gauntletBarWrap">
+          <div class="bar-fill gauntlet-fill" id="gauntletBar"></div>
+          <div class="bar-label"><span id="gauntletLabel">GAUNTLET OVERCHARGE</span><span id="gauntletTimerText">READY</span></div>
+        </div>
       </div>
       <div class="stats-cluster">
         <div class="pill">TIME <span id="timeStat">00:00</span></div>
         <div class="pill">WAVE <span id="waveStat">1</span></div>
         <div class="pill">KILLS <span id="killsStat">0</span></div>
-        <div class="pill">EVOS <span id="evoStat">0 / 5</span></div>
+        <div class="pill gauntlet-pill">EVOS <span id="evoStat">0 / 5</span></div>
       </div>
     </div>
     <div class="hud-bottom">
       <div class="weapon-strip" id="weaponStrip"></div>
-      <div class="controls-hint">WASD / Arrows: Move • Reach Lv.6 + Stone to Evolve • P / Esc: Pause</div>
+      <div class="controls-hint">WASD / Arrows: Move • 5 Evos = Gauntlet Overcharge • P / Esc: Pause</div>
     </div>
   </div>
 
   <!-- Hero Select -->
   <div class="overlay" id="selectScreen">
     <div class="card">
-      <div class="eyebrow">Avengers Protocol // HD Tactical Canvas</div>
+      <div class="eyebrow">Avengers Protocol // Infinity Gauntlet Overcharge</div>
       <h1>Choose Your Hero</h1>
-      <p class="sub">Max a weapon to <strong>Lv.6</strong> and claim its matching <strong>Infinity Stone</strong> from level-ups to trigger a permanent ultimate evolution.</p>
+      <p class="sub">Max weapons to <strong>Lv.6</strong> and claim all 5 <strong>Infinity Stone Evolutions</strong> to unlock <strong>Gauntlet Overcharge</strong>—periodic reality snaps, cosmic beams, and 2x firepower.</p>
       <div class="hero-grid" id="heroGrid"></div>
     </div>
   </div>
@@ -339,7 +387,7 @@
         <div class="summary-box"><div class="k">Survived</div><div class="v" id="sumTime">00:00</div></div>
         <div class="summary-box"><div class="k">Level</div><div class="v" id="sumLvl">1</div></div>
         <div class="summary-box"><div class="k">Kills</div><div class="v" id="sumKills">0</div></div>
-        <div class="summary-box"><div class="k">Evolutions</div><div class="v" id="sumEvos">0</div></div>
+        <div class="summary-box"><div class="k">Snaps</div><div class="v" id="sumSnaps">0</div></div>
       </div>
       <button class="btn" id="restartBtn">Deploy Again</button>
     </div>
@@ -351,86 +399,44 @@
 
     const EVOLUTIONS = {
       repulsor: {
-        stoneName: 'Power Stone',
-        stoneColor: '#a855f7',
-        evoId: 'infinity_beam',
-        evoTitle: 'Infinity Prism Lance',
+        stoneName: 'Power Stone', stoneColor: '#a855f7', evoTitle: 'Infinity Prism Lance',
         desc: 'Evolves Lv.6 Repulsors into piercing 5-way cosmic lances that chain-zap nearby drones.'
       },
       mjolnir: {
-        stoneName: 'Space Stone',
-        stoneColor: '#38bdf8',
-        evoId: 'tesseract_storm',
-        evoTitle: 'Tesseract Tempest',
+        stoneName: 'Space Stone', stoneColor: '#38bdf8', evoTitle: 'Tesseract Tempest',
         desc: 'Evolves Lv.6 Mjolnir into triple warp-hammers with faster return cycles.'
       },
       chaos: {
-        stoneName: 'Reality Stone',
-        stoneColor: '#ef4444',
-        evoId: 'aether_cataclysm',
-        evoTitle: 'Aether Cataclysm',
+        stoneName: 'Reality Stone', stoneColor: '#ef4444', evoTitle: 'Aether Cataclysm',
         desc: 'Evolves Lv.6 Chaos Bolts into swarming crimson singularities with massive AoE blasts.'
       },
       shield: {
-        stoneName: 'Soul Stone',
-        stoneColor: '#f97316',
-        evoId: 'soul_aegis',
-        evoTitle: 'Soulforged Aegis',
+        stoneName: 'Soul Stone', stoneColor: '#f97316', evoTitle: 'Soulforged Aegis',
         desc: 'Evolves Lv.6 Orbitals into 7 high-speed Soul blades that heal 2 HP per 12 kills.'
       },
       pulse: {
-        stoneName: 'Time Stone',
-        stoneColor: '#22c55e',
-        evoId: 'chrono_nova',
-        evoTitle: 'Chrono Nova',
+        stoneName: 'Time Stone', stoneColor: '#22c55e', evoTitle: 'Chrono Nova',
         desc: 'Evolves Lv.6 Shockwave into rapid double-ring temporal pulses that shred bosses.'
       }
     };
 
     const HEROES = {
       ironman: {
-        id: 'ironman',
-        name: 'Iron Man',
-        color: '#dc2626',
-        accent: '#fbbf24',
-        hp: 120,
-        speed: 235,
-        pickup: 85,
-        passiveLabel: 'Arc Reactor (+15% Fire Rate)',
-        fireRateMult: 1.15,
-        areaMult: 1,
-        damageMult: 1,
-        auraDps: 0,
+        id: 'ironman', name: 'Iron Man', color: '#dc2626', accent: '#fbbf24',
+        hp: 120, speed: 235, pickup: 85, passiveLabel: 'Arc Reactor (+15% Fire Rate)',
+        fireRateMult: 1.15, areaMult: 1, damageMult: 1, auraDps: 0,
         weapon: { type: 'repulsor', level: 1, timer: 0, evolved: false }
       },
       thor: {
-        id: 'thor',
-        name: 'Thor',
-        color: '#0284c7',
-        accent: '#e0f2fe',
-        hp: 155,
-        speed: 215,
-        pickup: 90,
-        passiveLabel: 'Stormborn (+25% Area & Crit)',
-        fireRateMult: 1,
-        areaMult: 1.25,
-        damageMult: 1.12,
-        auraDps: 0,
+        id: 'thor', name: 'Thor', color: '#0284c7', accent: '#e0f2fe',
+        hp: 155, speed: 215, pickup: 90, passiveLabel: 'Stormborn (+25% Area & Crit)',
+        fireRateMult: 1, areaMult: 1.25, damageMult: 1.12, auraDps: 0,
         weapon: { type: 'mjolnir', level: 1, timer: 0, evolved: false }
       },
       scarlet: {
-        id: 'scarlet',
-        name: 'Scarlet Witch',
-        color: '#be185d',
-        accent: '#fda4af',
-        hp: 105,
-        speed: 245,
-        pickup: 115,
-        passiveLabel: 'Hex Aura (Constant AoE Field)',
-        fireRateMult: 1.05,
-        areaMult: 1.1,
-        damageMult: 1.08,
-        auraDps: 18,
+        id: 'scarlet', name: 'Scarlet Witch', color: '#be185d', accent: '#fda4af',
+        hp: 105, speed: 245, pickup: 115, passiveLabel: 'Hex Aura (Constant AoE Field)',
+        fireRateMult: 1.05, areaMult: 1.1, damageMult: 1.08, auraDps: 18,
         weapon: { type: 'chaos', level: 1, timer: 0, evolved: false }
       }
     };
@@ -453,27 +459,13 @@
 
     const state = {
       phase: 'select',
-      width: 0,
-      height: 0,
-      keys: {},
-      time: 0,
-      wave: 1,
-      kills: 0,
-      soulKills: 0,
-      spawnTimer: 0,
-      shake: 0,
-      player: null,
-      weapons: [],
-      stones: new Set(),
-      enemies: [],
-      projectiles: [],
-      gems: [],
-      particles: [],
-      popups: [],
-      pulses: [],
-      chains: [],
-      pendingLevelUps: 0,
-      lastFrame: 0
+      width: 0, height: 0, keys: {},
+      time: 0, wave: 1, kills: 0, soulKills: 0, snaps: 0,
+      spawnTimer: 0, shake: 0,
+      player: null, weapons: [], stones: new Set(),
+      gauntletUnlocked: false, gauntletCharge: 0, gauntletActiveTimer: 0, snapFlash: 0,
+      enemies: [], projectiles: [], gems: [], particles: [], popups: [], pulses: [], chains: [],
+      pendingLevelUps: 0, lastFrame: 0
     };
 
     function resize() {
@@ -496,6 +488,62 @@
       }
     });
     window.addEventListener('keyup', (e) => { state.keys[e.key.toLowerCase()] = false; });
+
+    function showBanner(text) {
+      const el = document.getElementById('gauntletBanner');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(showBanner._t);
+      showBanner._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function triggerGauntletSnap() {
+      const p = state.player;
+      state.snaps++;
+      state.snapFlash = 1.0;
+      state.shake = 22;
+      showBanner(`Infinity Snap #${state.snaps} — Swarm Decimated!`);
+
+      // Radial cosmic burst + decimate non-boss drones, heavy damage to bosses
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const e = state.enemies[i];
+        if (e.boss) {
+          damageEnemy(e, e.maxHp * 0.45, 0, 0, false);
+        } else {
+          state.kills++;
+          state.gems.push({ x: e.x, y: e.y, value: e.xp * 2, color: '#facc15' });
+          for (let k = 0; k < 5; k++) {
+            const a = Math.random() * Math.PI * 2;
+            state.particles.push({
+              x: e.x, y: e.y, vx: Math.cos(a) * 180, vy: Math.sin(a) * 180,
+              life: 0.5, color: k % 2 === 0 ? '#facc15' : '#c084fc', size: 4
+            });
+          }
+          state.enemies.splice(i, 1);
+        }
+      }
+
+      // 12-way Infinity beam ring
+      for (let i = 0; i < 12; i++) {
+        const a = (Math.PI * 2 * i) / 12;
+        state.projectiles.push({
+          kind: 'beam', evolved: true, x: p.x, y: p.y, angle: a,
+          vx: Math.cos(a) * 820, vy: Math.sin(a) * 820,
+          radius: 9 * p.areaMult, dmg: 95 * p.damageMult,
+          life: 1.5, pierce: 8, color: '#facc15', hitIds: new Set()
+        });
+      }
+    }
+
+    function checkGauntletUnlock() {
+      if (!state.gauntletUnlocked && state.stones.size >= 5) {
+        state.gauntletUnlocked = true;
+        state.gauntletCharge = 100;
+        state.gauntletActiveTimer = 8.0;
+        document.getElementById('gauntletBarWrap').classList.add('visible');
+        triggerGauntletSnap();
+      }
+    }
 
     function addOrUpgradeWeapon(g, type) {
       const existing = g.weapons.find(w => w.type === type);
@@ -526,6 +574,7 @@
         text: `${EVOLUTIONS[type].evoTitle.toUpperCase()}!`,
         life: 1.5, color: '#e9d5ff'
       });
+      checkGauntletUnlock();
     }
 
     function renderHeroSelect() {
@@ -557,6 +606,10 @@
       };
       state.weapons = [{ ...base.weapon }];
       state.stones = new Set();
+      state.gauntletUnlocked = false;
+      state.gauntletCharge = 0;
+      state.gauntletActiveTimer = 0;
+      state.snapFlash = 0;
       state.enemies = [];
       state.projectiles = [];
       state.gems = [];
@@ -564,15 +617,11 @@
       state.popups = [];
       state.pulses = [];
       state.chains = [];
-      state.time = 0;
-      state.wave = 1;
-      state.kills = 0;
-      state.soulKills = 0;
-      state.spawnTimer = 0.2;
-      state.shake = 0;
-      state.pendingLevelUps = 0;
+      state.time = 0; state.wave = 1; state.kills = 0; state.soulKills = 0; state.snaps = 0;
+      state.spawnTimer = 0.2; state.shake = 0; state.pendingLevelUps = 0;
       state.phase = 'playing';
 
+      document.getElementById('gauntletBarWrap').classList.remove('visible');
       document.getElementById('selectScreen').classList.add('hidden');
       document.getElementById('gameOverScreen').classList.add('hidden');
       document.getElementById('levelScreen').classList.add('hidden');
@@ -663,7 +712,7 @@
 
       if (isBoss) {
         state.enemies.push({
-          x, y, radius: 30, hp: 300 * waveScale, maxHp: 300 * waveScale,
+          x, y, radius: 30, hp: 320 * waveScale, maxHp: 320 * waveScale,
           speed: 78, dmg: 24, xp: 45, color: '#f59e0b', flash: 0, boss: true, kind: 'boss'
         });
       } else if (roll < 0.22 && state.wave >= 2) {
@@ -712,12 +761,14 @@
 
     function updateWeapons(dt) {
       const p = state.player;
+      const overchargeMult = state.gauntletActiveTimer > 0 ? 1.85 : 1.0;
+
       for (const w of state.weapons) {
         w.timer -= dt;
         const lv = w.level;
 
         if (w.type === 'repulsor') {
-          const interval = (w.evolved ? 0.15 : Math.max(0.18, 0.56 - lv * 0.05)) / p.fireRateMult;
+          const interval = ((w.evolved ? 0.15 : Math.max(0.18, 0.56 - lv * 0.05)) / p.fireRateMult) / overchargeMult;
           if (w.timer <= 0) {
             const target = findNearestEnemy(720);
             const baseAngle = target ? Math.atan2(target.y - p.y, target.x - p.x) : Math.atan2(p.facingY, p.facingX);
@@ -729,15 +780,16 @@
                 kind: 'beam', evolved: w.evolved, x: p.x, y: p.y, angle: a,
                 vx: Math.cos(a) * (w.evolved ? 740 : 620), vy: Math.sin(a) * (w.evolved ? 740 : 620),
                 radius: (w.evolved ? 7 : 5) * p.areaMult,
-                dmg: (w.evolved ? 48 : 18 + lv * 5) * p.damageMult,
+                dmg: (w.evolved ? 48 : 18 + lv * 5) * p.damageMult * overchargeMult,
                 life: 1.25, pierce: w.evolved ? 4 : 1,
-                color: w.evolved ? '#c084fc' : '#38bdf8', hitIds: new Set()
+                color: state.gauntletActiveTimer > 0 ? '#facc15' : (w.evolved ? '#c084fc' : '#38bdf8'),
+                hitIds: new Set()
               });
             }
             w.timer = interval;
           }
         } else if (w.type === 'mjolnir') {
-          const interval = (w.evolved ? 0.62 : Math.max(0.65, 1.55 - lv * 0.12)) / p.fireRateMult;
+          const interval = ((w.evolved ? 0.62 : Math.max(0.65, 1.55 - lv * 0.12)) / p.fireRateMult) / overchargeMult;
           if (w.timer <= 0) {
             const target = findNearestEnemy(680);
             const baseAngle = target ? Math.atan2(target.y - p.y, target.x - p.x) : Math.atan2(p.facingY, p.facingX);
@@ -748,7 +800,7 @@
                 kind: 'hammer', evolved: w.evolved, x: p.x, y: p.y,
                 vx: Math.cos(a) * (w.evolved ? 560 : 440), vy: Math.sin(a) * (w.evolved ? 560 : 440),
                 radius: (w.evolved ? 14 : 11) * p.areaMult,
-                dmg: (w.evolved ? 64 : 28 + lv * 8) * p.damageMult,
+                dmg: (w.evolved ? 64 : 28 + lv * 8) * p.damageMult * overchargeMult,
                 life: w.evolved ? 1.85 : 1.55, returning: false, rot: 0,
                 color: w.evolved ? '#38bdf8' : '#e0f2fe', hitCooldown: new Map()
               });
@@ -756,7 +808,7 @@
             w.timer = interval;
           }
         } else if (w.type === 'chaos') {
-          const interval = (w.evolved ? 0.36 : Math.max(0.42, 1.15 - lv * 0.1)) / p.fireRateMult;
+          const interval = ((w.evolved ? 0.36 : Math.max(0.42, 1.15 - lv * 0.1)) / p.fireRateMult) / overchargeMult;
           if (w.timer <= 0) {
             const count = w.evolved ? 4 : (lv >= 3 ? 2 : 1);
             for (let i = 0; i < count; i++) {
@@ -765,7 +817,7 @@
                 kind: 'orb', evolved: w.evolved, x: p.x, y: p.y,
                 vx: Math.cos(a) * 290, vy: Math.sin(a) * 290,
                 radius: (w.evolved ? 11 : 8) * p.areaMult,
-                dmg: (w.evolved ? 52 : 22 + lv * 6) * p.damageMult,
+                dmg: (w.evolved ? 52 : 22 + lv * 6) * p.damageMult * overchargeMult,
                 aoe: (w.evolved ? 115 : 56 + lv * 10) * p.areaMult,
                 life: 2.6, color: w.evolved ? '#ef4444' : '#f472b6'
               });
@@ -773,14 +825,14 @@
             w.timer = interval;
           }
         } else if (w.type === 'pulse') {
-          const interval = (w.evolved ? 1.45 : Math.max(1.8, 4.4 - lv * 0.35)) / p.fireRateMult;
+          const interval = ((w.evolved ? 1.45 : Math.max(1.8, 4.4 - lv * 0.35)) / p.fireRateMult) / overchargeMult;
           if (w.timer <= 0) {
             const rings = w.evolved ? 2 : 1;
             for (let r = 0; r < rings; r++) {
               state.pulses.push({
                 x: p.x, y: p.y, radius: 16 - r * 32,
                 maxRadius: (w.evolved ? 250 : 170 + lv * 26) * p.areaMult,
-                dmg: (w.evolved ? 62 : 24 + lv * 9) * p.damageMult,
+                dmg: (w.evolved ? 62 : 24 + lv * 9) * p.damageMult * overchargeMult,
                 color: w.evolved ? '#22c55e' : '#4ade80', hitIds: new Set()
               });
             }
@@ -841,7 +893,22 @@
       state.time += dt;
       state.wave = Math.floor(state.time / 25) + 1;
       state.shake = Math.max(0, state.shake - dt * 28);
+      state.snapFlash = Math.max(0, state.snapFlash - dt * 1.45);
       p.invuln = Math.max(0, p.invuln - dt);
+
+      // Gauntlet Overcharge cycle once all 5 evolutions are unlocked
+      if (state.gauntletUnlocked) {
+        if (state.gauntletActiveTimer > 0) {
+          state.gauntletActiveTimer = Math.max(0, state.gauntletActiveTimer - dt);
+          state.gauntletCharge = (state.gauntletActiveTimer / 8.0) * 100;
+        } else {
+          state.gauntletCharge = Math.min(100, state.gauntletCharge + dt * 8.5);
+          if (state.gauntletCharge >= 100) {
+            state.gauntletActiveTimer = 8.0;
+            triggerGauntletSnap();
+          }
+        }
+      }
 
       let mx = 0, my = 0;
       if (state.keys['w'] || state.keys['arrowup']) my -= 1;
@@ -851,10 +918,8 @@
       if (mx !== 0 || my !== 0) {
         const len = Math.hypot(mx, my);
         mx /= len; my /= len;
-        p.x += mx * p.speed * dt;
-        p.y += my * p.speed * dt;
-        p.facingX = mx; p.facingY = my;
-        p.stride += dt * 11;
+        p.x += mx * p.speed * dt; p.y += my * p.speed * dt;
+        p.facingX = mx; p.facingY = my; p.stride += dt * 11;
       }
 
       state.spawnTimer -= dt;
@@ -881,7 +946,7 @@
       if (shieldW) {
         const count = shieldW.evolved ? 7 : 1 + Math.min(4, shieldW.level);
         const orbitR = (shieldW.evolved ? 84 : 68) * p.areaMult;
-        const speed = (shieldW.evolved ? 4.2 : 2.6 + shieldW.level * 0.25);
+        const speed = (shieldW.evolved ? 4.2 : 2.6 + shieldW.level * 0.25) * (state.gauntletActiveTimer > 0 ? 1.5 : 1);
         for (let i = 0; i < count; i++) {
           const ang = state.time * speed + (i * Math.PI * 2) / count;
           const sx = p.x + Math.cos(ang) * orbitR;
@@ -1030,7 +1095,7 @@
       document.getElementById('sumTime').textContent = formatTime(state.time);
       document.getElementById('sumLvl').textContent = state.player.level;
       document.getElementById('sumKills').textContent = state.kills;
-      document.getElementById('sumEvos').textContent = state.stones.size;
+      document.getElementById('sumSnaps').textContent = state.snaps;
       document.getElementById('gameOverScreen').classList.remove('hidden');
     }
 
@@ -1054,6 +1119,12 @@
       document.getElementById('killsStat').textContent = state.kills;
       document.getElementById('evoStat').textContent = `${state.stones.size} / 5`;
 
+      if (state.gauntletUnlocked) {
+        document.getElementById('gauntletBar').style.width = `${state.gauntletCharge}%`;
+        document.getElementById('gauntletTimerText').textContent =
+          state.gauntletActiveTimer > 0 ? `OVERCHARGE ${state.gauntletActiveTimer.toFixed(1)}s` : `CHARGING ${Math.floor(state.gauntletCharge)}%`;
+      }
+
       document.getElementById('weaponStrip').innerHTML = state.weapons.map(w => {
         const evo = EVOLUTIONS[w.type];
         return w.evolved
@@ -1069,7 +1140,6 @@
       const startY = Math.floor((p.y - state.height / 2) / tile) * tile;
       const endY = p.y + state.height / 2 + tile;
 
-      // Subtle helipad/blueprint tiles
       for (let x = startX; x <= endX; x += tile) {
         for (let y = startY; y <= endY; y += tile) {
           const checker = ((Math.abs(x / tile) + Math.abs(y / tile)) % 2) === 0;
@@ -1084,28 +1154,29 @@
       for (let x = startX; x <= endX; x += tile) { ctx.moveTo(x, startY); ctx.lineTo(x, endY); }
       for (let y = startY; y <= endY; y += tile) { ctx.moveTo(startX, y); ctx.lineTo(endX, y); }
       ctx.stroke();
-
-      // Subtle hazard crosshairs on intersections
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
-      for (let x = startX; x <= endX; x += tile * 2) {
-        for (let y = startY; y <= endY; y += tile * 2) {
-          ctx.fillRect(x - 1, y - 6, 2, 12);
-          ctx.fillRect(x - 6, y - 1, 12, 2);
-        }
-      }
     }
 
     function drawHero(p) {
       const angle = Math.atan2(p.facingY, p.facingX);
       const bob = Math.sin(p.stride) * 2.2;
 
-      // Ground contact shadow
       ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
       ctx.beginPath();
       ctx.ellipse(p.x, p.y + 13, 16, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Slotted Infinity Stone halo
+      // Golden Gauntlet Overcharge aura ring
+      if (state.gauntletActiveTimer > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 40 + Math.sin(state.time * 10) * 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       if (state.stones.size > 0) {
         const stoneKeys = [...state.stones];
         stoneKeys.forEach((k, idx) => {
@@ -1114,7 +1185,7 @@
           const sy = p.y + Math.sin(a) * 28;
           ctx.fillStyle = EVOLUTIONS[k].stoneColor;
           ctx.beginPath();
-          ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+          ctx.arc(sx, sy, 4.8, 0, Math.PI * 2);
           ctx.fill();
         });
       }
@@ -1124,7 +1195,6 @@
       ctx.rotate(angle);
 
       if (p.id === 'ironman') {
-        // Armor shoulders & thruster glow
         ctx.fillStyle = '#7f1d1d';
         ctx.beginPath();
         ctx.roundRect(-18, -15, 10, 30, 4);
@@ -1139,56 +1209,29 @@
         ctx.arc(0, 0, 16, 0, Math.PI * 2);
         ctx.fill();
 
-        // Faceplate & Arc reactor core
         ctx.fillStyle = '#fef08a';
         ctx.beginPath();
         ctx.arc(7, 0, 4.2, 0, Math.PI * 2);
         ctx.fill();
       } else if (p.id === 'thor') {
-        // Crimson cape
         ctx.fillStyle = '#991b1b';
         ctx.beginPath();
-        ctx.moveTo(-6, -16);
-        ctx.lineTo(-24, 0);
-        ctx.lineTo(-6, 16);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(-6, -16); ctx.lineTo(-24, 0); ctx.lineTo(-6, 16);
+        ctx.closePath(); ctx.fill();
 
-        // Armored torso
         ctx.fillStyle = p.invuln > 0 ? '#ffffff' : '#1e3a8a';
-        ctx.beginPath();
-        ctx.arc(0, 0, 16, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.5; ctx.stroke();
 
-        // Winged helm accents
         ctx.fillStyle = '#e2e8f0';
-        ctx.fillRect(6, -13, 5, 6);
-        ctx.fillRect(6, 7, 5, 6);
+        ctx.fillRect(6, -13, 5, 6); ctx.fillRect(6, 7, 5, 6);
       } else {
-        // Chaos energy aura cloak
         ctx.fillStyle = 'rgba(236, 72, 153, 0.28)';
-        ctx.beginPath();
-        ctx.arc(0, 0, 22, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
 
         ctx.fillStyle = p.invuln > 0 ? '#ffffff' : '#831843';
-        ctx.beginPath();
-        ctx.arc(0, 0, 15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#f472b6';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        // Crown tiara
-        ctx.strokeStyle = '#fda4af';
-        ctx.beginPath();
-        ctx.moveTo(8, -8);
-        ctx.lineTo(14, 0);
-        ctx.lineTo(8, 8);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.5; ctx.stroke();
       }
 
       ctx.restore();
@@ -1200,33 +1243,21 @@
       ctx.translate(e.x, e.y);
       ctx.rotate(angle);
 
-      // Shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      ctx.beginPath();
-      ctx.ellipse(0, e.radius * 0.72, e.radius * 0.9, e.radius * 0.45, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Chassis
       ctx.fillStyle = e.flash > 0 ? '#ffffff' : (e.boss ? '#312e81' : '#1e293b');
       ctx.strokeStyle = e.flash > 0 ? '#ffffff' : e.color;
       ctx.lineWidth = e.boss ? 3.5 : 2.2;
       ctx.beginPath();
       if (e.kind === 'stalker') {
-        ctx.moveTo(e.radius + 3, 0);
-        ctx.lineTo(-e.radius, -e.radius * 0.85);
-        ctx.lineTo(-e.radius * 0.4, 0);
-        ctx.lineTo(-e.radius, e.radius * 0.85);
+        ctx.moveTo(e.radius + 3, 0); ctx.lineTo(-e.radius, -e.radius * 0.85);
+        ctx.lineTo(-e.radius * 0.4, 0); ctx.lineTo(-e.radius, e.radius * 0.85);
         ctx.closePath();
       } else {
         ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
       }
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
 
-      // Glowing visor/optic
       ctx.fillStyle = e.boss ? '#fbbf24' : '#ff4d4d';
       ctx.fillRect(e.radius * 0.15, -e.radius * 0.35, e.radius * 0.55, e.radius * 0.7);
-
       ctx.restore();
 
       if (e.boss) {
@@ -1249,111 +1280,60 @@
 
       ctx.save();
       ctx.translate(camX, camY);
-
       drawArenaGrid(p);
 
-      // Hex Aura
       if (p.auraDps > 0) {
         const auraR = 92 * p.areaMult;
         const g = ctx.createRadialGradient(p.x, p.y, auraR * 0.2, p.x, p.y, auraR);
         g.addColorStop(0, 'rgba(236, 72, 153, 0.03)');
         g.addColorStop(1, 'rgba(236, 72, 153, 0.22)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, auraR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(244, 114, 182, 0.45)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, auraR, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Shockwave rings
       for (const pulse of state.pulses) {
         if (pulse.radius <= 0) continue;
-        ctx.beginPath();
-        ctx.arc(pulse.x, pulse.y, pulse.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = pulse.color;
-        ctx.lineWidth = 3.5;
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(pulse.x, pulse.y, pulse.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = pulse.color; ctx.lineWidth = 3.5; ctx.stroke();
       }
 
-      // Chain lightning arcs
       for (const ch of state.chains) {
-        ctx.beginPath();
-        ctx.moveTo(ch.x1, ch.y1);
+        ctx.beginPath(); ctx.moveTo(ch.x1, ch.y1);
         ctx.lineTo((ch.x1 + ch.x2) / 2 + (Math.random() - 0.5) * 18, (ch.y1 + ch.y2) / 2 + (Math.random() - 0.5) * 18);
-        ctx.lineTo(ch.x2, ch.y2);
-        ctx.strokeStyle = ch.color;
-        ctx.lineWidth = 2.6;
-        ctx.stroke();
+        ctx.lineTo(ch.x2, ch.y2); ctx.strokeStyle = ch.color; ctx.lineWidth = 2.6; ctx.stroke();
       }
 
-      // Faceted XP gems
       for (const g of state.gems) {
-        ctx.save();
-        ctx.translate(g.x, g.y);
-        ctx.rotate(Math.PI / 4);
-        ctx.fillStyle = g.color;
-        ctx.fillRect(-5.5, -5.5, 11, 11);
-        ctx.strokeStyle = '#e0f2fe';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(-5.5, -5.5, 11, 11);
-        ctx.restore();
+        ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = g.color; ctx.fillRect(-5.5, -5.5, 11, 11); ctx.restore();
       }
 
-      // Orbiting Vibranium / Soul shields
       const shieldW = state.weapons.find(w => w.type === 'shield');
       if (shieldW) {
         const count = shieldW.evolved ? 7 : 1 + Math.min(4, shieldW.level);
         const orbitR = (shieldW.evolved ? 84 : 68) * p.areaMult;
-        const speed = (shieldW.evolved ? 4.2 : 2.6 + shieldW.level * 0.25);
+        const speed = (shieldW.evolved ? 4.2 : 2.6 + shieldW.level * 0.25) * (state.gauntletActiveTimer > 0 ? 1.5 : 1);
         for (let i = 0; i < count; i++) {
           const ang = state.time * speed + (i * Math.PI * 2) / count;
           const sx = p.x + Math.cos(ang) * orbitR;
           const sy = p.y + Math.sin(ang) * orbitR;
-          ctx.save();
-          ctx.translate(sx, sy);
-          ctx.rotate(ang);
-          ctx.fillStyle = shieldW.evolved ? '#f97316' : '#38bdf8';
-          ctx.beginPath();
-          ctx.arc(0, 0, shieldW.evolved ? 10.5 : 9, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#f8fafc';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.restore();
+          ctx.fillStyle = state.gauntletActiveTimer > 0 ? '#facc15' : (shieldW.evolved ? '#f97316' : '#38bdf8');
+          ctx.beginPath(); ctx.arc(sx, sy, shieldW.evolved ? 10.5 : 9, 0, Math.PI * 2); ctx.fill();
         }
       }
 
       for (const e of state.enemies) drawEnemy(e, p);
 
-      // Detailed projectiles
       for (const pr of state.projectiles) {
-        ctx.save();
-        ctx.translate(pr.x, pr.y);
+        ctx.save(); ctx.translate(pr.x, pr.y);
         if (pr.kind === 'beam') {
           ctx.rotate(pr.angle || Math.atan2(pr.vy, pr.vx));
-          ctx.fillStyle = pr.color;
-          ctx.beginPath();
-          ctx.roundRect(-14, -pr.radius * 0.55, 22, pr.radius * 1.1, 4);
-          ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(-6, -1.5, 11, 3);
+          ctx.fillStyle = pr.color; ctx.beginPath(); ctx.roundRect(-14, -pr.radius * 0.55, 22, pr.radius * 1.1, 4); ctx.fill();
         } else if (pr.kind === 'hammer') {
           ctx.rotate(pr.rot);
-          ctx.fillStyle = '#94a3b8';
-          ctx.fillRect(-2, -13, 4, 26);
-          ctx.fillStyle = pr.color;
-          ctx.fillRect(-9, -6, 18, 12);
+          ctx.fillStyle = '#94a3b8'; ctx.fillRect(-2, -13, 4, 26);
+          ctx.fillStyle = pr.color; ctx.fillRect(-9, -6, 18, 12);
         } else {
-          ctx.fillStyle = pr.color;
-          ctx.beginPath();
-          ctx.arc(0, 0, pr.radius, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,0.65)';
-          ctx.beginPath();
-          ctx.arc(-pr.radius * 0.3, -pr.radius * 0.3, pr.radius * 0.35, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = pr.color; ctx.beginPath(); ctx.arc(0, 0, pr.radius, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
@@ -1375,18 +1355,13 @@
         ctx.fillText(pop.text, pop.x, pop.y);
       }
       ctx.globalAlpha = 1;
-
       ctx.restore();
 
-      // Subtle vignette frame
-      const vig = ctx.createRadialGradient(
-        state.width / 2, state.height / 2, Math.min(state.width, state.height) * 0.34,
-        state.width / 2, state.height / 2, Math.max(state.width, state.height) * 0.72
-      );
-      vig.addColorStop(0, 'rgba(0,0,0,0)');
-      vig.addColorStop(1, 'rgba(2,6,23,0.58)');
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, state.width, state.height);
+      // Reality Snap flash
+      if (state.snapFlash > 0) {
+        ctx.fillStyle = `rgba(250, 204, 21, ${state.snapFlash * 0.36})`;
+        ctx.fillRect(0, 0, state.width, state.height);
+      }
 
       if (state.phase === 'paused') {
         ctx.fillStyle = 'rgba(5, 9, 16, 0.55)';
