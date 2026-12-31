@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Protocol: Ultron Swarm — Marvel Wave Shooter (Infinity Evolutions)</title>
+  <title>Protocol: Ultron Swarm — Marvel Wave Shooter (HD Canvas)</title>
   <style>
     :root {
       --bg: #070b12;
@@ -169,7 +169,7 @@
 
     .card {
       width: 100%;
-      max-width: 840px;
+      max-width: 860px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -312,7 +312,7 @@
   <!-- Hero Select -->
   <div class="overlay" id="selectScreen">
     <div class="card">
-      <div class="eyebrow">Avengers Protocol // Infinity Evolution Build</div>
+      <div class="eyebrow">Avengers Protocol // HD Tactical Canvas</div>
       <h1>Choose Your Hero</h1>
       <p class="sub">Max a weapon to <strong>Lv.6</strong> and claim its matching <strong>Infinity Stone</strong> from level-ups to trigger a permanent ultimate evolution.</p>
       <div class="hero-grid" id="heroGrid"></div>
@@ -362,7 +362,7 @@
         stoneColor: '#38bdf8',
         evoId: 'tesseract_storm',
         evoTitle: 'Tesseract Tempest',
-        desc: 'Evolves Lv.6 Mjolnir into dual warp-hammers that leave shock-rifts and return faster.'
+        desc: 'Evolves Lv.6 Mjolnir into triple warp-hammers with faster return cycles.'
       },
       chaos: {
         stoneName: 'Reality Stone',
@@ -376,7 +376,7 @@
         stoneColor: '#f97316',
         evoId: 'soul_aegis',
         evoTitle: 'Soulforged Aegis',
-        desc: 'Evolves Lv.6 Orbitals into 7 high-speed Soul blades that heal 1 HP per 12 kills.'
+        desc: 'Evolves Lv.6 Orbitals into 7 high-speed Soul blades that heal 2 HP per 12 kills.'
       },
       pulse: {
         stoneName: 'Time Stone',
@@ -391,7 +391,7 @@
       ironman: {
         id: 'ironman',
         name: 'Iron Man',
-        color: '#ef4444',
+        color: '#dc2626',
         accent: '#fbbf24',
         hp: 120,
         speed: 235,
@@ -406,7 +406,7 @@
       thor: {
         id: 'thor',
         name: 'Thor',
-        color: '#38bdf8',
+        color: '#0284c7',
         accent: '#e0f2fe',
         hp: 155,
         speed: 215,
@@ -421,8 +421,8 @@
       scarlet: {
         id: 'scarlet',
         name: 'Scarlet Witch',
-        color: '#ec4899',
-        accent: '#f43f5e',
+        color: '#be185d',
+        accent: '#fda4af',
         hp: 105,
         speed: 245,
         pickup: 115,
@@ -500,9 +500,7 @@
     function addOrUpgradeWeapon(g, type) {
       const existing = g.weapons.find(w => w.type === type);
       if (existing) {
-        if (!existing.evolved) {
-          existing.level = Math.min(6, existing.level + 1);
-        }
+        if (!existing.evolved) existing.level = Math.min(6, existing.level + 1);
       } else {
         g.weapons.push({ type, level: 1, timer: 0, evolved: false });
       }
@@ -515,23 +513,18 @@
       w.level = 6;
       w.evolved = true;
       state.shake = 14;
-      for (let i = 0; i < 28; i++) {
-        const a = (Math.PI * 2 * i) / 28;
+      for (let i = 0; i < 32; i++) {
+        const a = (Math.PI * 2 * i) / 32;
         state.particles.push({
-          x: g.player.x,
-          y: g.player.y,
-          vx: Math.cos(a) * 210,
-          vy: Math.sin(a) * 210,
-          life: 0.65,
-          color: EVOLUTIONS[type].stoneColor
+          x: g.player.x, y: g.player.y,
+          vx: Math.cos(a) * 220, vy: Math.sin(a) * 220,
+          life: 0.7, color: EVOLUTIONS[type].stoneColor, size: 4
         });
       }
       state.popups.push({
-        x: g.player.x,
-        y: g.player.y - 26,
+        x: g.player.x, y: g.player.y - 30,
         text: `${EVOLUTIONS[type].evoTitle.toUpperCase()}!`,
-        life: 1.4,
-        color: '#e9d5ff'
+        life: 1.5, color: '#e9d5ff'
       });
     }
 
@@ -543,7 +536,7 @@
         const btn = document.createElement('button');
         btn.className = 'select-card';
         btn.innerHTML = `
-          <div class="hero-badge"><span class="dot" style="background:${h.color};box-shadow:0 0 10px ${h.color}"></span>${h.name}</div>
+          <div class="hero-badge"><span class="dot" style="background:${h.color};box-shadow:0 0 12px ${h.accent}"></span>${h.name}</div>
           <div class="meta">${h.passiveLabel}</div>
           <div class="desc">Starts with <strong>${h.weapon.type.toUpperCase()}</strong> → Evolves via <strong>${evo.stoneName}</strong> into <strong>${evo.evoTitle}</strong>.</div>
         `;
@@ -555,12 +548,12 @@
     function startGame(heroId) {
       const base = HEROES[heroId];
       state.player = {
-        x: 0, y: 0, radius: 15,
-        name: base.name, color: base.color, accent: base.accent,
+        x: 0, y: 0, radius: 17,
+        id: base.id, name: base.name, color: base.color, accent: base.accent,
         hp: base.hp, maxHp: base.hp, speed: base.speed, pickup: base.pickup,
         xp: 0, xpToNext: 10, level: 1,
         fireRateMult: base.fireRateMult, areaMult: base.areaMult, damageMult: base.damageMult, auraDps: base.auraDps,
-        invuln: 0, facingX: 1, facingY: 0
+        invuln: 0, facingX: 1, facingY: 0, stride: 0
       };
       state.weapons = [{ ...base.weapon }];
       state.stones = new Set();
@@ -589,16 +582,12 @@
 
     function buildUpgradeChoices() {
       const choices = [];
-
-      // Priority: any Lv.6 unevolved weapon gets an Infinity Stone Evolution card
       for (const w of state.weapons) {
         if (w.level >= 6 && !w.evolved && EVOLUTIONS[w.type]) {
           const evo = EVOLUTIONS[w.type];
           choices.push({
-            isEvo: true,
-            title: evo.evoTitle,
-            tag: `INFINITY EVOLUTION • ${evo.stoneName}`,
-            desc: evo.desc,
+            isEvo: true, title: evo.evoTitle,
+            tag: `INFINITY EVOLUTION • ${evo.stoneName}`, desc: evo.desc,
             apply: (g) => evolveWeapon(g, w.type)
           });
         }
@@ -609,39 +598,25 @@
         const w = state.weapons.find(item => item.type === type);
         if (!w) {
           regularCandidates.push({
-            isEvo: false,
-            title: meta.title,
-            tag: 'New Weapon',
-            desc: meta.desc,
+            isEvo: false, title: meta.title, tag: 'New Weapon', desc: meta.desc,
             apply: (g) => addOrUpgradeWeapon(g, type)
           });
         } else if (!w.evolved && w.level < 6) {
           regularCandidates.push({
-            isEvo: false,
-            title: meta.title,
+            isEvo: false, title: meta.title,
             tag: `LV ${w.level} → ${w.level + 1}${w.level + 1 === 6 ? ' (MAX - EVO READY!)' : ''}`,
-            desc: meta.desc,
-            apply: (g) => addOrUpgradeWeapon(g, type)
+            desc: meta.desc, apply: (g) => addOrUpgradeWeapon(g, type)
           });
         }
       }
-
       for (const p of PASSIVE_POOL) {
-        regularCandidates.push({
-          isEvo: false,
-          title: p.title,
-          tag: p.tag,
-          desc: p.desc,
-          apply: p.apply
-        });
+        regularCandidates.push({ isEvo: false, title: p.title, tag: p.tag, desc: p.desc, apply: p.apply });
       }
-
       regularCandidates.sort(() => Math.random() - 0.5);
       for (const c of regularCandidates) {
         if (choices.length >= 3) break;
         choices.push(c);
       }
-
       return choices.slice(0, 3);
     }
 
@@ -655,8 +630,7 @@
       eyebrow.className = hasEvo ? 'eyebrow evo' : 'eyebrow';
 
       grid.innerHTML = '';
-      const choices = buildUpgradeChoices();
-      choices.forEach(up => {
+      buildUpgradeChoices().forEach(up => {
         const btn = document.createElement('button');
         btn.className = up.isEvo ? 'select-card evo-card' : 'select-card';
         btn.innerHTML = `
@@ -668,11 +642,8 @@
           up.apply(state);
           modal.classList.add('hidden');
           state.pendingLevelUps = Math.max(0, state.pendingLevelUps - 1);
-          if (state.pendingLevelUps > 0) {
-            openLevelUpModal();
-          } else {
-            state.phase = 'playing';
-          }
+          if (state.pendingLevelUps > 0) openLevelUpModal();
+          else state.phase = 'playing';
           syncHud();
         };
         grid.appendChild(btn);
@@ -692,37 +663,30 @@
 
       if (isBoss) {
         state.enemies.push({
-          x, y, radius: 28, hp: 300 * waveScale, maxHp: 300 * waveScale,
-          speed: 78, dmg: 24, xp: 45, color: '#f59e0b', flash: 0, boss: true
+          x, y, radius: 30, hp: 300 * waveScale, maxHp: 300 * waveScale,
+          speed: 78, dmg: 24, xp: 45, color: '#f59e0b', flash: 0, boss: true, kind: 'boss'
         });
-        return;
-      }
-
-      if (roll < 0.22 && state.wave >= 2) {
+      } else if (roll < 0.22 && state.wave >= 2) {
         state.enemies.push({
-          x, y, radius: 11, hp: 22 * waveScale, maxHp: 22 * waveScale,
-          speed: 140 + state.wave * 4, dmg: 11, xp: 4, color: '#fb7185', flash: 0, boss: false
+          x, y, radius: 12, hp: 22 * waveScale, maxHp: 22 * waveScale,
+          speed: 140 + state.wave * 4, dmg: 11, xp: 4, color: '#fb7185', flash: 0, boss: false, kind: 'stalker'
         });
       } else {
         state.enemies.push({
-          x, y, radius: 14, hp: 36 * waveScale, maxHp: 36 * waveScale,
-          speed: 94 + state.wave * 3, dmg: 13, xp: 3, color: '#ef4444', flash: 0, boss: false
+          x, y, radius: 15, hp: 36 * waveScale, maxHp: 36 * waveScale,
+          speed: 94 + state.wave * 3, dmg: 13, xp: 3, color: '#ef4444', flash: 0, boss: false, kind: 'drone'
         });
       }
     }
 
-    function findNearestEnemy(maxDist = 780, exclude = null) {
+    function findNearestEnemy(maxDist = 780) {
       let best = null;
       let bestD2 = maxDist * maxDist;
       for (const e of state.enemies) {
-        if (exclude && exclude.has(e)) continue;
         const dx = e.x - state.player.x;
         const dy = e.y - state.player.y;
         const d2 = dx * dx + dy * dy;
-        if (d2 < bestD2) {
-          bestD2 = d2;
-          best = e;
-        }
+        if (d2 < bestD2) { bestD2 = d2; best = e; }
       }
       return best;
     }
@@ -760,20 +724,14 @@
             const count = w.evolved ? 5 : (lv >= 4 ? 3 : lv >= 2 ? 2 : 1);
             const spread = w.evolved ? 0.11 : 0.14;
             for (let i = 0; i < count; i++) {
-              const offset = (i - (count - 1) / 2) * spread;
-              const a = baseAngle + offset;
+              const a = baseAngle + (i - (count - 1) / 2) * spread;
               state.projectiles.push({
-                kind: 'beam',
-                evolved: w.evolved,
-                x: p.x, y: p.y,
-                vx: Math.cos(a) * (w.evolved ? 740 : 620),
-                vy: Math.sin(a) * (w.evolved ? 740 : 620),
+                kind: 'beam', evolved: w.evolved, x: p.x, y: p.y, angle: a,
+                vx: Math.cos(a) * (w.evolved ? 740 : 620), vy: Math.sin(a) * (w.evolved ? 740 : 620),
                 radius: (w.evolved ? 7 : 5) * p.areaMult,
                 dmg: (w.evolved ? 48 : 18 + lv * 5) * p.damageMult,
-                life: 1.25,
-                pierce: w.evolved ? 4 : 1,
-                color: w.evolved ? '#c084fc' : '#38bdf8',
-                hitIds: new Set()
+                life: 1.25, pierce: w.evolved ? 4 : 1,
+                color: w.evolved ? '#c084fc' : '#38bdf8', hitIds: new Set()
               });
             }
             w.timer = interval;
@@ -787,18 +745,12 @@
             for (let i = 0; i < hammers; i++) {
               const a = baseAngle + (i - (hammers - 1) / 2) * 0.35;
               state.projectiles.push({
-                kind: 'hammer',
-                evolved: w.evolved,
-                x: p.x, y: p.y,
-                vx: Math.cos(a) * (w.evolved ? 560 : 440),
-                vy: Math.sin(a) * (w.evolved ? 560 : 440),
+                kind: 'hammer', evolved: w.evolved, x: p.x, y: p.y,
+                vx: Math.cos(a) * (w.evolved ? 560 : 440), vy: Math.sin(a) * (w.evolved ? 560 : 440),
                 radius: (w.evolved ? 14 : 11) * p.areaMult,
                 dmg: (w.evolved ? 64 : 28 + lv * 8) * p.damageMult,
-                life: w.evolved ? 1.85 : 1.55,
-                returning: false,
-                rot: 0,
-                color: w.evolved ? '#38bdf8' : '#e0f2fe',
-                hitCooldown: new Map()
+                life: w.evolved ? 1.85 : 1.55, returning: false, rot: 0,
+                color: w.evolved ? '#38bdf8' : '#e0f2fe', hitCooldown: new Map()
               });
             }
             w.timer = interval;
@@ -810,15 +762,12 @@
             for (let i = 0; i < count; i++) {
               const a = (Math.PI * 2 * i) / count + state.time;
               state.projectiles.push({
-                kind: 'orb',
-                evolved: w.evolved,
-                x: p.x, y: p.y,
+                kind: 'orb', evolved: w.evolved, x: p.x, y: p.y,
                 vx: Math.cos(a) * 290, vy: Math.sin(a) * 290,
                 radius: (w.evolved ? 11 : 8) * p.areaMult,
                 dmg: (w.evolved ? 52 : 22 + lv * 6) * p.damageMult,
                 aoe: (w.evolved ? 115 : 56 + lv * 10) * p.areaMult,
-                life: 2.6,
-                color: w.evolved ? '#ef4444' : '#f472b6'
+                life: 2.6, color: w.evolved ? '#ef4444' : '#f472b6'
               });
             }
             w.timer = interval;
@@ -829,12 +778,10 @@
             const rings = w.evolved ? 2 : 1;
             for (let r = 0; r < rings; r++) {
               state.pulses.push({
-                x: p.x, y: p.y,
-                radius: 16 - r * 32,
+                x: p.x, y: p.y, radius: 16 - r * 32,
                 maxRadius: (w.evolved ? 250 : 170 + lv * 26) * p.areaMult,
                 dmg: (w.evolved ? 62 : 24 + lv * 9) * p.damageMult,
-                color: w.evolved ? '#22c55e' : '#4ade80',
-                hitIds: new Set()
+                color: w.evolved ? '#22c55e' : '#4ade80', hitIds: new Set()
               });
             }
             state.shake = Math.max(state.shake, w.evolved ? 8 : 5);
@@ -847,15 +794,10 @@
     function damageEnemy(enemy, amount, knockX = 0, knockY = 0, allowChain = true) {
       enemy.hp -= amount;
       enemy.flash = 0.07;
-      if (!enemy.boss) {
-        enemy.x += knockX;
-        enemy.y += knockY;
-      }
+      if (!enemy.boss) { enemy.x += knockX; enemy.y += knockY; }
       state.popups.push({
-        x: enemy.x + (Math.random() - 0.5) * 14,
-        y: enemy.y - enemy.radius,
-        text: Math.round(amount).toString(),
-        life: 0.55,
+        x: enemy.x + (Math.random() - 0.5) * 14, y: enemy.y - enemy.radius,
+        text: Math.round(amount).toString(), life: 0.55,
         color: enemy.boss ? '#fbbf24' : '#f8fafc'
       });
 
@@ -875,20 +817,16 @@
         const gemCount = enemy.boss ? 6 : 1;
         for (let i = 0; i < gemCount; i++) {
           state.gems.push({
-            x: enemy.x + (Math.random() - 0.5) * 26,
-            y: enemy.y + (Math.random() - 0.5) * 26,
-            value: enemy.boss ? 12 : enemy.xp,
-            color: enemy.boss ? '#f59e0b' : '#22d3ee'
+            x: enemy.x + (Math.random() - 0.5) * 26, y: enemy.y + (Math.random() - 0.5) * 26,
+            value: enemy.boss ? 12 : enemy.xp, color: enemy.boss ? '#f59e0b' : '#22d3ee'
           });
         }
-        for (let i = 0; i < (enemy.boss ? 22 : 7); i++) {
+        for (let i = 0; i < (enemy.boss ? 24 : 8); i++) {
           const a = Math.random() * Math.PI * 2;
-          const sp = 50 + Math.random() * 140;
+          const sp = 50 + Math.random() * 145;
           state.particles.push({
-            x: enemy.x, y: enemy.y,
-            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-            life: 0.35 + Math.random() * 0.25,
-            color: enemy.color
+            x: enemy.x, y: enemy.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+            life: 0.35 + Math.random() * 0.25, color: enemy.color, size: enemy.boss ? 5 : 3.5
           });
         }
         if (enemy.boss) state.shake = 12;
@@ -899,7 +837,6 @@
 
     function update(dt) {
       if (state.phase !== 'playing') return;
-
       const p = state.player;
       state.time += dt;
       state.wave = Math.floor(state.time / 25) + 1;
@@ -916,8 +853,8 @@
         mx /= len; my /= len;
         p.x += mx * p.speed * dt;
         p.y += my * p.speed * dt;
-        p.facingX = mx;
-        p.facingY = my;
+        p.facingX = mx; p.facingY = my;
+        p.stride += dt * 11;
       }
 
       state.spawnTimer -= dt;
@@ -950,7 +887,7 @@
           const sx = p.x + Math.cos(ang) * orbitR;
           const sy = p.y + Math.sin(ang) * orbitR;
           for (const e of state.enemies) {
-            if (Math.hypot(e.x - sx, e.y - sy) < e.radius + 11) {
+            if (Math.hypot(e.x - sx, e.y - sy) < e.radius + 12) {
               if (!e._shieldCd || e._shieldCd <= 0) {
                 e._shieldCd = shieldW.evolved ? 0.22 : 0.35;
                 const nx = (e.x - p.x) / (Math.hypot(e.x - p.x, e.y - p.y) || 1);
@@ -981,67 +918,42 @@
       for (let i = state.projectiles.length - 1; i >= 0; i--) {
         const pr = state.projectiles[i];
         pr.life -= dt;
-
         if (pr.kind === 'orb') {
           const nearest = findNearestEnemy(520);
           if (nearest) {
-            const dx = nearest.x - pr.x;
-            const dy = nearest.y - pr.y;
-            const d = Math.hypot(dx, dy) || 1;
+            const dx = nearest.x - pr.x, dy = nearest.y - pr.y, d = Math.hypot(dx, dy) || 1;
             pr.vx += (dx / d) * (pr.evolved ? 1150 : 840) * dt;
             pr.vy += (dy / d) * (pr.evolved ? 1150 : 840) * dt;
-            const sp = Math.hypot(pr.vx, pr.vy) || 1;
-            const maxSp = pr.evolved ? 440 : 350;
+            const sp = Math.hypot(pr.vx, pr.vy) || 1, maxSp = pr.evolved ? 440 : 350;
             if (sp > maxSp) { pr.vx = (pr.vx / sp) * maxSp; pr.vy = (pr.vy / sp) * maxSp; }
           }
         } else if (pr.kind === 'hammer') {
           pr.rot += 18 * dt;
           if (pr.life < (pr.evolved ? 1.15 : 0.85)) pr.returning = true;
           if (pr.returning) {
-            const dx = p.x - pr.x;
-            const dy = p.y - pr.y;
-            const d = Math.hypot(dx, dy) || 1;
-            pr.vx += (dx / d) * 1650 * dt;
-            pr.vy += (dy / d) * 1650 * dt;
+            const dx = p.x - pr.x, dy = p.y - pr.y, d = Math.hypot(dx, dy) || 1;
+            pr.vx += (dx / d) * 1650 * dt; pr.vy += (dy / d) * 1650 * dt;
             if (d < 24 && pr.life < 1.2) { state.projectiles.splice(i, 1); continue; }
           }
         }
-
-        pr.x += pr.vx * dt;
-        pr.y += pr.vy * dt;
+        pr.x += pr.vx * dt; pr.y += pr.vy * dt;
 
         let removeProj = pr.life <= 0;
         for (const e of state.enemies) {
           if (Math.hypot(e.x - pr.x, e.y - pr.y) < e.radius + pr.radius) {
             if (pr.kind === 'beam') {
-              if (!pr.hitIds.has(e)) {
-                pr.hitIds.add(e);
-                damageEnemy(e, pr.dmg);
-                pr.pierce--;
-                if (pr.pierce <= 0) { removeProj = true; break; }
-              }
+              if (!pr.hitIds.has(e)) { pr.hitIds.add(e); damageEnemy(e, pr.dmg); pr.pierce--; if (pr.pierce <= 0) { removeProj = true; break; } }
             } else if (pr.kind === 'orb') {
-              for (const e2 of state.enemies) {
-                if (Math.hypot(e2.x - pr.x, e2.y - pr.y) <= pr.aoe + e2.radius) {
-                  damageEnemy(e2, pr.dmg);
-                }
-              }
-              removeProj = true;
-              break;
+              for (const e2 of state.enemies) if (Math.hypot(e2.x - pr.x, e2.y - pr.y) <= pr.aoe + e2.radius) damageEnemy(e2, pr.dmg);
+              removeProj = true; break;
             } else if (pr.kind === 'hammer') {
               const cd = pr.hitCooldown.get(e) || 0;
-              if (cd <= 0) {
-                pr.hitCooldown.set(e, pr.evolved ? 0.22 : 0.35);
-                damageEnemy(e, pr.dmg);
-              }
+              if (cd <= 0) { pr.hitCooldown.set(e, pr.evolved ? 0.22 : 0.35); damageEnemy(e, pr.dmg); }
             }
           }
         }
         if (pr.hitCooldown) {
-          for (const [k, v] of pr.hitCooldown) {
-            if (v - dt <= 0) pr.hitCooldown.delete(k);
-            else pr.hitCooldown.set(k, v - dt);
-          }
+          for (const [k, v] of pr.hitCooldown) { if (v - dt <= 0) pr.hitCooldown.delete(k); else pr.hitCooldown.set(k, v - dt); }
         }
         if (removeProj) state.projectiles.splice(i, 1);
       }
@@ -1050,37 +962,21 @@
         const e = state.enemies[i];
         e.flash = Math.max(0, e.flash - dt);
         if (e._shieldCd) e._shieldCd = Math.max(0, e._shieldCd - dt);
-
-        const dx = p.x - e.x;
-        const dy = p.y - e.y;
-        const d = Math.hypot(dx, dy) || 1;
-        e.x += (dx / d) * e.speed * dt;
-        e.y += (dy / d) * e.speed * dt;
+        const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
+        e.x += (dx / d) * e.speed * dt; e.y += (dy / d) * e.speed * dt;
 
         for (let j = i + 1; j < Math.min(state.enemies.length, i + 10); j++) {
           const o = state.enemies[j];
-          const sx = e.x - o.x;
-          const sy = e.y - o.y;
-          const sd = Math.hypot(sx, sy);
-          const minDist = e.radius + o.radius;
+          const sx = e.x - o.x, sy = e.y - o.y, sd = Math.hypot(sx, sy), minDist = e.radius + o.radius;
           if (sd > 0 && sd < minDist) {
             const push = (minDist - sd) * 0.25;
-            e.x += (sx / sd) * push;
-            e.y += (sy / sd) * push;
-            o.x -= (sx / sd) * push;
-            o.y -= (sy / sd) * push;
+            e.x += (sx / sd) * push; e.y += (sy / sd) * push;
+            o.x -= (sx / sd) * push; o.y -= (sy / sd) * push;
           }
         }
-
         if (d < p.radius + e.radius && p.invuln <= 0) {
-          p.hp -= e.dmg;
-          p.invuln = 0.45;
-          state.shake = Math.max(state.shake, 7);
-          if (p.hp <= 0) {
-            p.hp = 0;
-            endGame();
-            return;
-          }
+          p.hp -= e.dmg; p.invuln = 0.45; state.shake = Math.max(state.shake, 7);
+          if (p.hp <= 0) { p.hp = 0; endGame(); return; }
         }
       }
 
@@ -1095,20 +991,15 @@
 
       for (let i = state.gems.length - 1; i >= 0; i--) {
         const g = state.gems[i];
-        const dx = p.x - g.x;
-        const dy = p.y - g.y;
-        const d = Math.hypot(dx, dy) || 1;
+        const dx = p.x - g.x, dy = p.y - g.y, d = Math.hypot(dx, dy) || 1;
         if (d < p.pickup) {
           const pull = 380 + (p.pickup - d) * 3;
-          g.x += (dx / d) * pull * dt;
-          g.y += (dy / d) * pull * dt;
+          g.x += (dx / d) * pull * dt; g.y += (dy / d) * pull * dt;
         }
         if (d < p.radius + 8) {
-          p.xp += g.value;
-          state.gems.splice(i, 1);
+          p.xp += g.value; state.gems.splice(i, 1);
           while (p.xp >= p.xpToNext) {
-            p.xp -= p.xpToNext;
-            p.level++;
+            p.xp -= p.xpToNext; p.level++;
             p.xpToNext = Math.round(p.xpToNext * 1.32 + 6);
             state.pendingLevelUps++;
           }
@@ -1117,15 +1008,12 @@
 
       for (let i = state.particles.length - 1; i >= 0; i--) {
         const pt = state.particles[i];
-        pt.life -= dt;
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
+        pt.life -= dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt;
         if (pt.life <= 0) state.particles.splice(i, 1);
       }
       for (let i = state.popups.length - 1; i >= 0; i--) {
         const pop = state.popups[i];
-        pop.life -= dt;
-        pop.y -= 36 * dt;
+        pop.life -= dt; pop.y -= 36 * dt;
         if (pop.life <= 0) state.popups.splice(i, 1);
       }
       for (let i = state.chains.length - 1; i >= 0; i--) {
@@ -1166,15 +1054,187 @@
       document.getElementById('killsStat').textContent = state.kills;
       document.getElementById('evoStat').textContent = `${state.stones.size} / 5`;
 
-      const strip = document.getElementById('weaponStrip');
-      strip.innerHTML = state.weapons
-        .map(w => {
-          const evo = EVOLUTIONS[w.type];
-          return w.evolved
-            ? `<div class="weapon-chip evolved"><strong>${evo.evoTitle}</strong> ★ EVO</div>`
-            : `<div class="weapon-chip"><strong>${w.type.toUpperCase()}</strong> Lv.${w.level}</div>`;
-        })
-        .join('');
+      document.getElementById('weaponStrip').innerHTML = state.weapons.map(w => {
+        const evo = EVOLUTIONS[w.type];
+        return w.evolved
+          ? `<div class="weapon-chip evolved"><strong>${evo.evoTitle}</strong> ★ EVO</div>`
+          : `<div class="weapon-chip"><strong>${w.type.toUpperCase()}</strong> Lv.${w.level}</div>`;
+      }).join('');
+    }
+
+    function drawArenaGrid(p) {
+      const tile = 96;
+      const startX = Math.floor((p.x - state.width / 2) / tile) * tile;
+      const endX = p.x + state.width / 2 + tile;
+      const startY = Math.floor((p.y - state.height / 2) / tile) * tile;
+      const endY = p.y + state.height / 2 + tile;
+
+      // Subtle helipad/blueprint tiles
+      for (let x = startX; x <= endX; x += tile) {
+        for (let y = startY; y <= endY; y += tile) {
+          const checker = ((Math.abs(x / tile) + Math.abs(y / tile)) % 2) === 0;
+          ctx.fillStyle = checker ? 'rgba(15, 23, 42, 0.45)' : 'rgba(9, 14, 24, 0.45)';
+          ctx.fillRect(x, y, tile, tile);
+        }
+      }
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = startX; x <= endX; x += tile) { ctx.moveTo(x, startY); ctx.lineTo(x, endY); }
+      for (let y = startY; y <= endY; y += tile) { ctx.moveTo(startX, y); ctx.lineTo(endX, y); }
+      ctx.stroke();
+
+      // Subtle hazard crosshairs on intersections
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+      for (let x = startX; x <= endX; x += tile * 2) {
+        for (let y = startY; y <= endY; y += tile * 2) {
+          ctx.fillRect(x - 1, y - 6, 2, 12);
+          ctx.fillRect(x - 6, y - 1, 12, 2);
+        }
+      }
+    }
+
+    function drawHero(p) {
+      const angle = Math.atan2(p.facingY, p.facingX);
+      const bob = Math.sin(p.stride) * 2.2;
+
+      // Ground contact shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y + 13, 16, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Slotted Infinity Stone halo
+      if (state.stones.size > 0) {
+        const stoneKeys = [...state.stones];
+        stoneKeys.forEach((k, idx) => {
+          const a = state.time * 1.9 + (idx * Math.PI * 2) / stoneKeys.length;
+          const sx = p.x + Math.cos(a) * 28;
+          const sy = p.y + Math.sin(a) * 28;
+          ctx.fillStyle = EVOLUTIONS[k].stoneColor;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      ctx.save();
+      ctx.translate(p.x, p.y + bob);
+      ctx.rotate(angle);
+
+      if (p.id === 'ironman') {
+        // Armor shoulders & thruster glow
+        ctx.fillStyle = '#7f1d1d';
+        ctx.beginPath();
+        ctx.roundRect(-18, -15, 10, 30, 4);
+        ctx.fill();
+
+        const grad = ctx.createRadialGradient(0, 0, 3, 0, 0, 19);
+        grad.addColorStop(0, p.invuln > 0 ? '#ffffff' : '#fbbf24');
+        grad.addColorStop(0.45, p.invuln > 0 ? '#ffffff' : '#dc2626');
+        grad.addColorStop(1, '#7f1d1d');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Faceplate & Arc reactor core
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(7, 0, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.id === 'thor') {
+        // Crimson cape
+        ctx.fillStyle = '#991b1b';
+        ctx.beginPath();
+        ctx.moveTo(-6, -16);
+        ctx.lineTo(-24, 0);
+        ctx.lineTo(-6, 16);
+        ctx.closePath();
+        ctx.fill();
+
+        // Armored torso
+        ctx.fillStyle = p.invuln > 0 ? '#ffffff' : '#1e3a8a';
+        ctx.beginPath();
+        ctx.arc(0, 0, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Winged helm accents
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(6, -13, 5, 6);
+        ctx.fillRect(6, 7, 5, 6);
+      } else {
+        // Chaos energy aura cloak
+        ctx.fillStyle = 'rgba(236, 72, 153, 0.28)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = p.invuln > 0 ? '#ffffff' : '#831843';
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#f472b6';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Crown tiara
+        ctx.strokeStyle = '#fda4af';
+        ctx.beginPath();
+        ctx.moveTo(8, -8);
+        ctx.lineTo(14, 0);
+        ctx.lineTo(8, 8);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawEnemy(e, p) {
+      const angle = Math.atan2(p.y - e.y, p.x - e.x);
+      ctx.save();
+      ctx.translate(e.x, e.y);
+      ctx.rotate(angle);
+
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(0, e.radius * 0.72, e.radius * 0.9, e.radius * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Chassis
+      ctx.fillStyle = e.flash > 0 ? '#ffffff' : (e.boss ? '#312e81' : '#1e293b');
+      ctx.strokeStyle = e.flash > 0 ? '#ffffff' : e.color;
+      ctx.lineWidth = e.boss ? 3.5 : 2.2;
+      ctx.beginPath();
+      if (e.kind === 'stalker') {
+        ctx.moveTo(e.radius + 3, 0);
+        ctx.lineTo(-e.radius, -e.radius * 0.85);
+        ctx.lineTo(-e.radius * 0.4, 0);
+        ctx.lineTo(-e.radius, e.radius * 0.85);
+        ctx.closePath();
+      } else {
+        ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing visor/optic
+      ctx.fillStyle = e.boss ? '#fbbf24' : '#ff4d4d';
+      ctx.fillRect(e.radius * 0.15, -e.radius * 0.35, e.radius * 0.55, e.radius * 0.7);
+
+      ctx.restore();
+
+      if (e.boss) {
+        ctx.fillStyle = 'rgba(0,0,0,0.72)';
+        ctx.fillRect(e.x - 34, e.y - e.radius - 15, 68, 7);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(e.x - 34, e.y - e.radius - 15, 68 * Math.max(0, e.hp / e.maxHp), 7);
+      }
     }
 
     function draw() {
@@ -1190,56 +1250,58 @@
       ctx.save();
       ctx.translate(camX, camY);
 
-      const gridSize = 64;
-      const startX = Math.floor((p.x - state.width / 2) / gridSize) * gridSize;
-      const endX = p.x + state.width / 2 + gridSize;
-      const startY = Math.floor((p.y - state.height / 2) / gridSize) * gridSize;
-      const endY = p.y + state.height / 2 + gridSize;
+      drawArenaGrid(p);
 
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let x = startX; x <= endX; x += gridSize) { ctx.moveTo(x, startY); ctx.lineTo(x, endY); }
-      for (let y = startY; y <= endY; y += gridSize) { ctx.moveTo(startX, y); ctx.lineTo(endX, y); }
-      ctx.stroke();
-
+      // Hex Aura
       if (p.auraDps > 0) {
         const auraR = 92 * p.areaMult;
+        const g = ctx.createRadialGradient(p.x, p.y, auraR * 0.2, p.x, p.y, auraR);
+        g.addColorStop(0, 'rgba(236, 72, 153, 0.03)');
+        g.addColorStop(1, 'rgba(236, 72, 153, 0.22)');
+        ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(p.x, p.y, auraR, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(236, 72, 153, 0.08)';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(244, 114, 182, 0.35)';
+        ctx.strokeStyle = 'rgba(244, 114, 182, 0.45)';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
       }
 
+      // Shockwave rings
       for (const pulse of state.pulses) {
         if (pulse.radius <= 0) continue;
         ctx.beginPath();
         ctx.arc(pulse.x, pulse.y, pulse.radius, 0, Math.PI * 2);
         ctx.strokeStyle = pulse.color;
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 3.5;
         ctx.stroke();
       }
 
+      // Chain lightning arcs
       for (const ch of state.chains) {
         ctx.beginPath();
         ctx.moveTo(ch.x1, ch.y1);
+        ctx.lineTo((ch.x1 + ch.x2) / 2 + (Math.random() - 0.5) * 18, (ch.y1 + ch.y2) / 2 + (Math.random() - 0.5) * 18);
         ctx.lineTo(ch.x2, ch.y2);
         ctx.strokeStyle = ch.color;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.6;
         ctx.stroke();
       }
 
+      // Faceted XP gems
       for (const g of state.gems) {
         ctx.save();
         ctx.translate(g.x, g.y);
         ctx.rotate(Math.PI / 4);
         ctx.fillStyle = g.color;
-        ctx.fillRect(-5, -5, 10, 10);
+        ctx.fillRect(-5.5, -5.5, 11, 11);
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(-5.5, -5.5, 11, 11);
         ctx.restore();
       }
 
+      // Orbiting Vibranium / Soul shields
       const shieldW = state.weapons.find(w => w.type === 'shield');
       if (shieldW) {
         const count = shieldW.evolved ? 7 : 1 + Math.min(4, shieldW.level);
@@ -1249,48 +1311,59 @@
           const ang = state.time * speed + (i * Math.PI * 2) / count;
           const sx = p.x + Math.cos(ang) * orbitR;
           const sy = p.y + Math.sin(ang) * orbitR;
-          ctx.beginPath();
-          ctx.arc(sx, sy, shieldW.evolved ? 10 : 9, 0, Math.PI * 2);
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(ang);
           ctx.fillStyle = shieldW.evolved ? '#f97316' : '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(0, 0, shieldW.evolved ? 10.5 : 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      for (const e of state.enemies) drawEnemy(e, p);
+
+      // Detailed projectiles
+      for (const pr of state.projectiles) {
+        ctx.save();
+        ctx.translate(pr.x, pr.y);
+        if (pr.kind === 'beam') {
+          ctx.rotate(pr.angle || Math.atan2(pr.vy, pr.vx));
+          ctx.fillStyle = pr.color;
+          ctx.beginPath();
+          ctx.roundRect(-14, -pr.radius * 0.55, 22, pr.radius * 1.1, 4);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-6, -1.5, 11, 3);
+        } else if (pr.kind === 'hammer') {
+          ctx.rotate(pr.rot);
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(-2, -13, 4, 26);
+          ctx.fillStyle = pr.color;
+          ctx.fillRect(-9, -6, 18, 12);
+        } else {
+          ctx.fillStyle = pr.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, pr.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          ctx.beginPath();
+          ctx.arc(-pr.radius * 0.3, -pr.radius * 0.3, pr.radius * 0.35, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
       }
 
-      for (const e of state.enemies) {
-        ctx.beginPath();
-        ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
-        ctx.fillStyle = e.flash > 0 ? '#ffffff' : e.color;
-        ctx.fill();
-        if (e.boss) {
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = '#fef08a';
-          ctx.stroke();
-          ctx.fillStyle = 'rgba(0,0,0,0.6)';
-          ctx.fillRect(e.x - 28, e.y - e.radius - 12, 56, 6);
-          ctx.fillStyle = '#f59e0b';
-          ctx.fillRect(e.x - 28, e.y - e.radius - 12, 56 * Math.max(0, e.hp / e.maxHp), 6);
-        }
-      }
-
-      for (const pr of state.projectiles) {
-        ctx.beginPath();
-        ctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
-        ctx.fillStyle = pr.color;
-        ctx.fill();
-      }
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-      ctx.fillStyle = p.invuln > 0 ? '#ffffff' : p.color;
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = state.stones.size > 0 ? '#c084fc' : p.accent;
-      ctx.stroke();
+      drawHero(p);
 
       for (const pt of state.particles) {
         ctx.globalAlpha = Math.max(0, pt.life * 2);
         ctx.fillStyle = pt.color;
-        ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
+        ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
       }
       ctx.globalAlpha = 1;
 
@@ -1304,6 +1377,16 @@
       ctx.globalAlpha = 1;
 
       ctx.restore();
+
+      // Subtle vignette frame
+      const vig = ctx.createRadialGradient(
+        state.width / 2, state.height / 2, Math.min(state.width, state.height) * 0.34,
+        state.width / 2, state.height / 2, Math.max(state.width, state.height) * 0.72
+      );
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(2,6,23,0.58)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, state.width, state.height);
 
       if (state.phase === 'paused') {
         ctx.fillStyle = 'rgba(5, 9, 16, 0.55)';
