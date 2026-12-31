@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Protocol: Ultron Swarm — Marvel Wave Shooter (Infinity Gauntlet Overcharge)</title>
+  <title>Protocol: Ultron Swarm — Marvel Wave Shooter (6-Stone Gauntlet)</title>
   <style>
     :root {
       --bg: #070b12;
@@ -211,7 +211,9 @@
 
     .card {
       width: 100%;
-      max-width: 860px;
+      max-width: 960px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -236,7 +238,7 @@
 
     .hero-grid, .upgrade-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px;
     }
 
@@ -326,7 +328,7 @@
 <body>
   <canvas id="game"></canvas>
 
-  <div id="gauntletBanner">5-Stone Gauntlet Overcharge Active</div>
+  <div id="gauntletBanner">6-Stone Gauntlet Overcharge Active</div>
 
   <div id="hud">
     <div class="hud-top">
@@ -341,28 +343,28 @@
         </div>
         <div class="bar-wrap gauntlet-wrap" id="gauntletBarWrap">
           <div class="bar-fill gauntlet-fill" id="gauntletBar"></div>
-          <div class="bar-label"><span id="gauntletLabel">GAUNTLET OVERCHARGE</span><span id="gauntletTimerText">READY</span></div>
+          <div class="bar-label"><span id="gauntletLabel">6-STONE GAUNTLET</span><span id="gauntletTimerText">READY</span></div>
         </div>
       </div>
       <div class="stats-cluster">
         <div class="pill">TIME <span id="timeStat">00:00</span></div>
         <div class="pill">WAVE <span id="waveStat">1</span></div>
         <div class="pill">KILLS <span id="killsStat">0</span></div>
-        <div class="pill gauntlet-pill">EVOS <span id="evoStat">0 / 5</span></div>
+        <div class="pill gauntlet-pill">STONES <span id="evoStat">0 / 6</span></div>
       </div>
     </div>
     <div class="hud-bottom">
       <div class="weapon-strip" id="weaponStrip"></div>
-      <div class="controls-hint">WASD / Arrows: Move • 5 Evos = Gauntlet Overcharge • P / Esc: Pause</div>
+      <div class="controls-hint">WASD / Arrows: Move • 6 Evos = Gauntlet Overcharge • P / Esc: Pause</div>
     </div>
   </div>
 
   <!-- Hero Select -->
   <div class="overlay" id="selectScreen">
     <div class="card">
-      <div class="eyebrow">Avengers Protocol // Infinity Gauntlet Overcharge</div>
+      <div class="eyebrow">Avengers Protocol // 6-Stone Gauntlet Roster</div>
       <h1>Choose Your Hero</h1>
-      <p class="sub">Max weapons to <strong>Lv.6</strong> and claim all 5 <strong>Infinity Stone Evolutions</strong> to unlock <strong>Gauntlet Overcharge</strong>—periodic reality snaps, cosmic beams, and 2x firepower.</p>
+      <p class="sub">Max weapons to <strong>Lv.6</strong> and claim all 6 <strong>Infinity Stone Evolutions</strong> to unlock <strong>Gauntlet Overcharge</strong>—periodic reality snaps, orbital lightning strikes, and 2x firepower.</p>
       <div class="hero-grid" id="heroGrid"></div>
     </div>
   </div>
@@ -417,6 +419,10 @@
       pulse: {
         stoneName: 'Time Stone', stoneColor: '#22c55e', evoTitle: 'Chrono Nova',
         desc: 'Evolves Lv.6 Shockwave into rapid double-ring temporal pulses that shred bosses.'
+      },
+      mind: {
+        stoneName: 'Mind Stone', stoneColor: '#facc15', evoTitle: 'Synapse Judgment',
+        desc: 'Evolves Lv.6 Mind Lance into rapid psychic arcs that stun and detonate clustered drones.'
       }
     };
 
@@ -438,6 +444,24 @@
         hp: 105, speed: 245, pickup: 115, passiveLabel: 'Hex Aura (Constant AoE Field)',
         fireRateMult: 1.05, areaMult: 1.1, damageMult: 1.08, auraDps: 18,
         weapon: { type: 'chaos', level: 1, timer: 0, evolved: false }
+      },
+      spiderman: {
+        id: 'spiderman', name: 'Spider-Man', color: '#e11d48', accent: '#38bdf8',
+        hp: 130, speed: 275, pickup: 95, passiveLabel: 'Spider-Sense (Fast Dodge & Tempo)',
+        fireRateMult: 1.2, areaMult: 1.05, damageMult: 1.05, auraDps: 0,
+        weapon: { type: 'shield', level: 1, timer: 0, evolved: false }
+      },
+      doctorstrange: {
+        id: 'doctorstrange', name: 'Doctor Strange', color: '#7c3aed', accent: '#facc15',
+        hp: 115, speed: 225, pickup: 105, passiveLabel: 'Astral Mastery (+20% Area & Pulse)',
+        fireRateMult: 1.08, areaMult: 1.2, damageMult: 1.14, auraDps: 8,
+        weapon: { type: 'pulse', level: 1, timer: 0, evolved: false }
+      },
+      vision: {
+        id: 'vision', name: 'Vision', color: '#10b981', accent: '#facc15',
+        hp: 140, speed: 230, pickup: 100, passiveLabel: 'Solar Matrix (+18% Damage & Focus)',
+        fireRateMult: 1.12, areaMult: 1.08, damageMult: 1.18, auraDps: 0,
+        weapon: { type: 'mind', level: 1, timer: 0, evolved: false }
       }
     };
 
@@ -446,7 +470,8 @@
       mjolnir: { title: 'Mjolnir Boomerang', desc: 'Hurls a returning hammer that pierces enemies.' },
       chaos: { title: 'Chaos Bolts', desc: 'Homing hex orbs that detonate on impact.' },
       shield: { title: 'Vibranium Orbitals', desc: 'Spinning shields orbit your hero, damaging & knocking back drones.' },
-      pulse: { title: 'Gamma Shockwave', desc: 'Periodic expanding ring that blasts nearby enemies.' }
+      pulse: { title: 'Gamma Shockwave', desc: 'Periodic expanding ring that blasts nearby enemies.' },
+      mind: { title: 'Mind Lance', desc: 'Focused psychic bolts that zap enemies and briefly slow their advance.' }
     };
 
     const PASSIVE_POOL = [
@@ -502,13 +527,12 @@
       state.snaps++;
       state.snapFlash = 1.0;
       state.shake = 22;
-      showBanner(`Infinity Snap #${state.snaps} — Swarm Decimated!`);
+      showBanner(`6-Stone Snap #${state.snaps} — Swarm Decimated!`);
 
-      // Radial cosmic burst + decimate non-boss drones, heavy damage to bosses
       for (let i = state.enemies.length - 1; i >= 0; i--) {
         const e = state.enemies[i];
         if (e.boss) {
-          damageEnemy(e, e.maxHp * 0.45, 0, 0, false);
+          damageEnemy(e, e.maxHp * 0.5, 0, 0, false);
         } else {
           state.kills++;
           state.gems.push({ x: e.x, y: e.y, value: e.xp * 2, color: '#facc15' });
@@ -523,23 +547,22 @@
         }
       }
 
-      // 12-way Infinity beam ring
-      for (let i = 0; i < 12; i++) {
-        const a = (Math.PI * 2 * i) / 12;
+      for (let i = 0; i < 16; i++) {
+        const a = (Math.PI * 2 * i) / 16;
         state.projectiles.push({
           kind: 'beam', evolved: true, x: p.x, y: p.y, angle: a,
-          vx: Math.cos(a) * 820, vy: Math.sin(a) * 820,
-          radius: 9 * p.areaMult, dmg: 95 * p.damageMult,
-          life: 1.5, pierce: 8, color: '#facc15', hitIds: new Set()
+          vx: Math.cos(a) * 860, vy: Math.sin(a) * 860,
+          radius: 9.5 * p.areaMult, dmg: 105 * p.damageMult,
+          life: 1.5, pierce: 9, color: '#facc15', hitIds: new Set()
         });
       }
     }
 
     function checkGauntletUnlock() {
-      if (!state.gauntletUnlocked && state.stones.size >= 5) {
+      if (!state.gauntletUnlocked && state.stones.size >= 6) {
         state.gauntletUnlocked = true;
         state.gauntletCharge = 100;
-        state.gauntletActiveTimer = 8.0;
+        state.gauntletActiveTimer = 9.0;
         document.getElementById('gauntletBarWrap').classList.add('visible');
         triggerGauntletSnap();
       }
@@ -713,17 +736,19 @@
       if (isBoss) {
         state.enemies.push({
           x, y, radius: 30, hp: 320 * waveScale, maxHp: 320 * waveScale,
-          speed: 78, dmg: 24, xp: 45, color: '#f59e0b', flash: 0, boss: true, kind: 'boss'
+          speed: 78, baseSpeed: 78, dmg: 24, xp: 45, color: '#f59e0b', flash: 0, slowTimer: 0, boss: true, kind: 'boss'
         });
       } else if (roll < 0.22 && state.wave >= 2) {
+        const sp = 140 + state.wave * 4;
         state.enemies.push({
           x, y, radius: 12, hp: 22 * waveScale, maxHp: 22 * waveScale,
-          speed: 140 + state.wave * 4, dmg: 11, xp: 4, color: '#fb7185', flash: 0, boss: false, kind: 'stalker'
+          speed: sp, baseSpeed: sp, dmg: 11, xp: 4, color: '#fb7185', flash: 0, slowTimer: 0, boss: false, kind: 'stalker'
         });
       } else {
+        const sp = 94 + state.wave * 3;
         state.enemies.push({
           x, y, radius: 15, hp: 36 * waveScale, maxHp: 36 * waveScale,
-          speed: 94 + state.wave * 3, dmg: 13, xp: 3, color: '#ef4444', flash: 0, boss: false, kind: 'drone'
+          speed: sp, baseSpeed: sp, dmg: 13, xp: 3, color: '#ef4444', flash: 0, slowTimer: 0, boss: false, kind: 'drone'
         });
       }
     }
@@ -839,6 +864,25 @@
             state.shake = Math.max(state.shake, w.evolved ? 8 : 5);
             w.timer = interval;
           }
+        } else if (w.type === 'mind') {
+          const interval = ((w.evolved ? 0.28 : Math.max(0.38, 0.95 - lv * 0.08)) / p.fireRateMult) / overchargeMult;
+          if (w.timer <= 0) {
+            const target = findNearestEnemy(740);
+            const baseAngle = target ? Math.atan2(target.y - p.y, target.x - p.x) : Math.atan2(p.facingY, p.facingX);
+            const count = w.evolved ? 3 : (lv >= 4 ? 2 : 1);
+            for (let i = 0; i < count; i++) {
+              const a = baseAngle + (i - (count - 1) / 2) * 0.16;
+              state.projectiles.push({
+                kind: 'mind', evolved: w.evolved, x: p.x, y: p.y, angle: a,
+                vx: Math.cos(a) * 680, vy: Math.sin(a) * 680,
+                radius: (w.evolved ? 8 : 6) * p.areaMult,
+                dmg: (w.evolved ? 54 : 20 + lv * 6) * p.damageMult * overchargeMult,
+                life: 1.2, pierce: w.evolved ? 3 : 2,
+                color: '#facc15', hitIds: new Set()
+              });
+            }
+            w.timer = interval;
+          }
         }
       }
     }
@@ -896,15 +940,14 @@
       state.snapFlash = Math.max(0, state.snapFlash - dt * 1.45);
       p.invuln = Math.max(0, p.invuln - dt);
 
-      // Gauntlet Overcharge cycle once all 5 evolutions are unlocked
       if (state.gauntletUnlocked) {
         if (state.gauntletActiveTimer > 0) {
           state.gauntletActiveTimer = Math.max(0, state.gauntletActiveTimer - dt);
-          state.gauntletCharge = (state.gauntletActiveTimer / 8.0) * 100;
+          state.gauntletCharge = (state.gauntletActiveTimer / 9.0) * 100;
         } else {
           state.gauntletCharge = Math.min(100, state.gauntletCharge + dt * 8.5);
           if (state.gauntletCharge >= 100) {
-            state.gauntletActiveTimer = 8.0;
+            state.gauntletActiveTimer = 9.0;
             triggerGauntletSnap();
           }
         }
@@ -1006,8 +1049,23 @@
         let removeProj = pr.life <= 0;
         for (const e of state.enemies) {
           if (Math.hypot(e.x - pr.x, e.y - pr.y) < e.radius + pr.radius) {
-            if (pr.kind === 'beam') {
-              if (!pr.hitIds.has(e)) { pr.hitIds.add(e); damageEnemy(e, pr.dmg); pr.pierce--; if (pr.pierce <= 0) { removeProj = true; break; } }
+            if (pr.kind === 'beam' || pr.kind === 'mind') {
+              if (!pr.hitIds.has(e)) {
+                pr.hitIds.add(e);
+                damageEnemy(e, pr.dmg);
+                if (pr.kind === 'mind') {
+                  e.slowTimer = pr.evolved ? 2.4 : 1.4;
+                  if (pr.evolved) {
+                    for (const e2 of state.enemies) {
+                      if (e2 !== e && Math.hypot(e2.x - e.x, e2.y - e.y) < 110) {
+                        damageEnemy(e2, pr.dmg * 0.45, 0, 0, false);
+                      }
+                    }
+                  }
+                }
+                pr.pierce--;
+                if (pr.pierce <= 0) { removeProj = true; break; }
+              }
             } else if (pr.kind === 'orb') {
               for (const e2 of state.enemies) if (Math.hypot(e2.x - pr.x, e2.y - pr.y) <= pr.aoe + e2.radius) damageEnemy(e2, pr.dmg);
               removeProj = true; break;
@@ -1026,6 +1084,8 @@
       for (let i = 0; i < state.enemies.length; i++) {
         const e = state.enemies[i];
         e.flash = Math.max(0, e.flash - dt);
+        e.slowTimer = Math.max(0, e.slowTimer - dt);
+        e.speed = e.slowTimer > 0 ? e.baseSpeed * 0.45 : e.baseSpeed;
         if (e._shieldCd) e._shieldCd = Math.max(0, e._shieldCd - dt);
         const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
         e.x += (dx / d) * e.speed * dt; e.y += (dy / d) * e.speed * dt;
@@ -1117,7 +1177,7 @@
       document.getElementById('timeStat').textContent = formatTime(state.time);
       document.getElementById('waveStat').textContent = state.wave;
       document.getElementById('killsStat').textContent = state.kills;
-      document.getElementById('evoStat').textContent = `${state.stones.size} / 5`;
+      document.getElementById('evoStat').textContent = `${state.stones.size} / 6`;
 
       if (state.gauntletUnlocked) {
         document.getElementById('gauntletBar').style.width = `${state.gauntletCharge}%`;
@@ -1161,11 +1221,8 @@
       const bob = Math.sin(p.stride) * 2.2;
 
       ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y + 13, 16, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 13, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Golden Gauntlet Overcharge aura ring
       if (state.gauntletActiveTimer > 0) {
         ctx.save();
         ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
@@ -1184,9 +1241,7 @@
           const sx = p.x + Math.cos(a) * 28;
           const sy = p.y + Math.sin(a) * 28;
           ctx.fillStyle = EVOLUTIONS[k].stoneColor;
-          ctx.beginPath();
-          ctx.arc(sx, sy, 4.8, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(sx, sy, 4.8, 0, Math.PI * 2); ctx.fill();
         });
       }
 
@@ -1194,46 +1249,16 @@
       ctx.translate(p.x, p.y + bob);
       ctx.rotate(angle);
 
-      if (p.id === 'ironman') {
-        ctx.fillStyle = '#7f1d1d';
-        ctx.beginPath();
-        ctx.roundRect(-18, -15, 10, 30, 4);
-        ctx.fill();
+      const grad = ctx.createRadialGradient(0, 0, 3, 0, 0, 19);
+      grad.addColorStop(0, p.invuln > 0 ? '#ffffff' : p.accent);
+      grad.addColorStop(0.5, p.invuln > 0 ? '#ffffff' : p.color);
+      grad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = p.accent; ctx.lineWidth = 2.5; ctx.stroke();
 
-        const grad = ctx.createRadialGradient(0, 0, 3, 0, 0, 19);
-        grad.addColorStop(0, p.invuln > 0 ? '#ffffff' : '#fbbf24');
-        grad.addColorStop(0.45, p.invuln > 0 ? '#ffffff' : '#dc2626');
-        grad.addColorStop(1, '#7f1d1d');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, 16, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath();
-        ctx.arc(7, 0, 4.2, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (p.id === 'thor') {
-        ctx.fillStyle = '#991b1b';
-        ctx.beginPath();
-        ctx.moveTo(-6, -16); ctx.lineTo(-24, 0); ctx.lineTo(-6, 16);
-        ctx.closePath(); ctx.fill();
-
-        ctx.fillStyle = p.invuln > 0 ? '#ffffff' : '#1e3a8a';
-        ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.5; ctx.stroke();
-
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillRect(6, -13, 5, 6); ctx.fillRect(6, 7, 5, 6);
-      } else {
-        ctx.fillStyle = 'rgba(236, 72, 153, 0.28)';
-        ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
-
-        ctx.fillStyle = p.invuln > 0 ? '#ffffff' : '#831843';
-        ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.5; ctx.stroke();
-      }
-
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(7, 0, 3.6, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
@@ -1243,8 +1268,8 @@
       ctx.translate(e.x, e.y);
       ctx.rotate(angle);
 
-      ctx.fillStyle = e.flash > 0 ? '#ffffff' : (e.boss ? '#312e81' : '#1e293b');
-      ctx.strokeStyle = e.flash > 0 ? '#ffffff' : e.color;
+      ctx.fillStyle = e.flash > 0 ? '#ffffff' : (e.boss ? '#312e81' : (e.slowTimer > 0 ? '#3b0764' : '#1e293b'));
+      ctx.strokeStyle = e.flash > 0 ? '#ffffff' : (e.slowTimer > 0 ? '#facc15' : e.color);
       ctx.lineWidth = e.boss ? 3.5 : 2.2;
       ctx.beginPath();
       if (e.kind === 'stalker') {
@@ -1325,7 +1350,7 @@
 
       for (const pr of state.projectiles) {
         ctx.save(); ctx.translate(pr.x, pr.y);
-        if (pr.kind === 'beam') {
+        if (pr.kind === 'beam' || pr.kind === 'mind') {
           ctx.rotate(pr.angle || Math.atan2(pr.vy, pr.vx));
           ctx.fillStyle = pr.color; ctx.beginPath(); ctx.roundRect(-14, -pr.radius * 0.55, 22, pr.radius * 1.1, 4); ctx.fill();
         } else if (pr.kind === 'hammer') {
@@ -1357,7 +1382,6 @@
       ctx.globalAlpha = 1;
       ctx.restore();
 
-      // Reality Snap flash
       if (state.snapFlash > 0) {
         ctx.fillStyle = `rgba(250, 204, 21, ${state.snapFlash * 0.36})`;
         ctx.fillRect(0, 0, state.width, state.height);
